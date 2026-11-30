@@ -15,6 +15,7 @@ http:
         "idInstalacion": 1,
         "nombre": "Panel de alarma Bruno",
         "tipoEquipo": "panel_alarma",
+        "conector": "sia_dc09",
         "numeroSerie": "BRUNO-PANEL-001",
         "ipDdns": "192.168.1.30",
         "canalesZonas": [
@@ -37,5 +38,6 @@ docs: |-
   estadoComunicacion=pendiente_conexion, motivoEstado=Falta la credencial.
   Guardar data.id del panel y los IDs de las zonas; no confundirlos con los del NVR.
   Cambiar un tipo a canal_video o repetir un número: 422 INVALID_DEVICE_CHANNELS.
-  No enviar hikvision_isapi/onvif: el catálogo actual solo los admite para equipos de video.
+  El ejemplo selecciona sia_dc09; también admite monitoreo_365. No enviar conectores de video
+  como hikvision_isapi/onvif/dahua_http/rtsp: no admiten panel_alarma.
   Repetir serie activa: 409 DUPLICATE_SERIAL. La fase 1 no tiene conectores de panel implementados.

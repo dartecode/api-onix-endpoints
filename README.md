@@ -322,14 +322,14 @@ Los ejemplos no capturan IDs automáticamente y no dependen de variables nuevas 
 
 | Orden | Petición | Resultado esperado |
 | --- | --- | --- |
-| 1 | `listar-conectores` | 200, catálogo con `disponible=false` |
+| 1 | `listar-conectores` | 200, seis conectores con `disponible=false` |
 | 2 | `listar-dispositivos` | 200, lista en `data` y paginación en `meta` |
 | 3 | `crear-nvr-16-canales` | 201, 16 canales de video |
 | 4 | `crear-panel-8-zonas` | 201, 8 zonas de alarma |
 | 5 | `obtener-dispositivo` | 200, ficha del ID creado |
 | 6 | `editar-dispositivo` | 200, campos actualizados |
 | 7 | `reemplazar-credencial-dispositivo` | Completar campos vacíos localmente; 204 sin cuerpo |
-| 8 | `probar-conexion` | 501 `CONNECTOR_NOT_AVAILABLE`, esperado en fase 1 |
+| 8 | `probar-conexion` | Cuerpo completo de ejemplo → 501 `CONNECTOR_NOT_AVAILABLE` |
 | 9 | `editar-canal-zona` | 200, nombre/privacidad del canal actualizado |
 | 10 | `historial-dispositivo` | Cambios de equipo/canal y evento de credencial sin secretos |
 | 11 | `cambiar-estado-dispositivo` | 200, baja de equipo y canales activos con motivo |
@@ -343,6 +343,20 @@ Los equipos nuevos quedan `pendiente_conexion`: `Falta la credencial` si no tien
 `Conector no disponible todavía` si ya la tienen. `estado` es el estado lógico; no confundirlo
 con `estadoComunicacion`. La fase 1 no ofrece una ruta para simular estados de comunicación.
 
+### Catálogo y cuerpo de prueba de conexión
+
+El catálogo incluye `hikvision_isapi`, `onvif`, `dahua_http` (Dahua/Imou), `rtsp`,
+`sia_dc09` y `monitoreo_365`. Todos tienen `disponible=false`. El panel de ejemplo utiliza
+`sia_dc09`; para registrar un gateway adaptar el alta con `tipoEquipo=gateway`,
+`canalesZonas=[]` y `conector=monitoreo_365`.
+
+`probar-conexion` acepta `tipoEquipo`, `conector`, `ipDdns`, `puertos` y
+`credencial: { usuario, contrasena }`. Su ejemplo usa valores ficticios y no requiere una
+credencial real ni configurar la bóveda. La credencial no se guarda, audita ni devuelve.
+Solo `conector` es obligatorio en fase 1, por compatibilidad con el cuerpo anterior.
+Un cuerpo válido devuelve 501. Un puerto 65536 o IP/dominio inválido devuelve 400
+`INVALID_NETWORK_ADDRESS`; una credencial incompleta devuelve 400 `VALIDATION_ERROR`.
+
 ### Casos de error y permisos
 
 - Repetir serie activa en un alta: `409 DUPLICATE_SERIAL`; el error incluye la instalación del
@@ -351,7 +365,8 @@ con `estadoComunicacion`. La fase 1 no ofrece una ruta para simular estados de c
 - Instalación inactiva: `409 INSTALLATION_INACTIVE`. Puesto ajeno o inactivo:
   `422 POST_NOT_IN_INSTALLATION`. Puerto 65536, MAC/IP inválidas: `400 INVALID_NETWORK_ADDRESS`.
 - Mezclar canales de video con paneles, zonas de alarma con NVR o repetir números:
-  `422 INVALID_DEVICE_CHANNELS`. Gateway no admite canales ni los conectores de video actuales.
+  `422 INVALID_DEVICE_CHANNELS`. Gateway no admite canales y solo admite `monitoreo_365`
+  dentro del catálogo actual.
 - Edición vacía: `400 EMPTY_UPDATE`; `nombre: null` no es válido. Audio habilitado sin motivo:
   `422 AUDIO_REASON_REQUIRED`. Baja de canal sin motivo: `422 CHANNEL_REASON_REQUIRED`.
 - Técnico crea/edita y reemplaza credenciales; Supervisor consulta pero recibe 403 al escribir;

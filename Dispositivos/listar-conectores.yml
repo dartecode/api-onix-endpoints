@@ -10,6 +10,9 @@ http:
     token: "{{TOKEN}}"
 docs: |-
   Requiere dispositivo.ver. 200: data es un arreglo de { codigo, nombre, tiposEquipo, disponible }.
-  Catálogo de fase 1: hikvision_isapi y onvif, ambos con disponible=false.
+  Catálogo de fase 1: seis entradas, todas con disponible=false.
+  hikvision_isapi, onvif y dahua_http (Dahua/Imou): camara_ip, nvr y dvr.
+  rtsp (RTSP genérico): camara_ip. sia_dc09 (SIA DC-09): panel_alarma.
+  monitoreo_365 (Monitoreo 365): panel_alarma y gateway.
   Estar en el catálogo no implica tener implementación ni poder conectar un equipo todavía.
   Copiar codigo al campo conector del alta o de probar-conexion. Cada entrada indica los tipos admitidos.

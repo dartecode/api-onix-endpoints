@@ -59,6 +59,8 @@ docs: |-
   el acceso fuera de alcance queda auditado. IP/dominio, MAC o puertos inválidos: 400 INVALID_NETWORK_ADDRESS.
   Audio habilitado exige motivoAudio. Números de canal repetidos/tipos incompatibles: 422 INVALID_DEVICE_CHANNELS.
   Para una cámara o DVR cambiar tipoEquipo a camara_ip/dvr y adaptar la lista de canales.
-  Para gateway usar tipoEquipo=gateway, canalesZonas=[] y conector=null (no admite los conectores de video).
+  Para gateway usar tipoEquipo=gateway, canalesZonas=[] y conector=monitoreo_365.
+  Para Dahua/Imou usar conector=dahua_http; para cámara con RTSP genérico, tipoEquipo=camara_ip
+  y conector=rtsp. Ninguna selección conecta con el equipo en fase 1.
   Se puede incluir credencial { usuario, contrasena } solo con dispositivo.credencial además de editar;
   exige bóveda configurada. La respuesta solo expone tieneCredencial, nunca la credencial ni el ID de bóveda.

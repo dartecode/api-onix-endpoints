@@ -12,14 +12,26 @@ http:
     type: json
     data: |-
       {
-        "conector": "hikvision_isapi"
+        "tipoEquipo": "camara_ip",
+        "conector": "dahua_http",
+        "ipDdns": "192.168.1.20",
+        "puertos": { "http": 80, "rtsp": 554 },
+        "credencial": {
+          "usuario": "usuario-de-prueba",
+          "contrasena": "contrasena-de-prueba"
+        }
       }
   auth:
     type: bearer
     token: "{{TOKEN}}"
 docs: |-
-  Requiere dispositivo.editar. El contrato de fase 1 recibe únicamente conector.
+  Requiere dispositivo.editar. Acepta tipoEquipo, conector, ipDdns, puertos y credencial
+  { usuario, contrasena }. El ejemplo usa valores ficticios; no necesita credenciales reales.
+  Solo conector es obligatorio en fase 1: también se puede enviar { "conector": "dahua_http" }.
   501 CONNECTOR_NOT_AVAILABLE es el resultado esperado, incluso con un código del catálogo.
-  No se realiza tráfico a dispositivos, no se revela una credencial y no cambia el estado del equipo.
-  No enviar idDispositivo, IP, puertos, usuario ni contraseña: esos campos no pertenecen a este DTO.
+  No se realiza tráfico a dispositivos, no se guarda ni se audita la credencial, no se usa la
+  bóveda y no cambia el estado del equipo. Funciona sin DEVICE_CREDENTIALS_KEY.
+  Los campos enviados se validan: IP/dominio o puerto fuera de 1–65535 → 400 INVALID_NETWORK_ADDRESS;
+  tipoEquipo inválido, campos desconocidos o credencial incompleta → 400 VALIDATION_ERROR.
+  usuario y contrasena van dentro de credencial, no en la raíz. idDispositivo no pertenece al DTO.
   Los conectores reales y el flujo completo de conexión se incorporarán en fase 2.
