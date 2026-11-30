@@ -96,8 +96,8 @@ Una sola sesión activa por cuenta: un login que emite sesión sustituye la ante
   configuración correo/TOTP, verificación, confirmación, estado y desactivación MFA.
 - Usuarios: alta, listado general o filtrado por cliente, consulta, edición,
   estado, desbloqueo, restablecimiento y consulta/reinicio MFA.
-- Clientes: listado y filtros, ficha, resumen, historial, sincronización manual desde Perseo,
-  comprobación de codificación de MAURER y gestión de correos locales.
+- Clientes: listado y filtros, opciones para selectores internos, ficha, resumen, historial,
+  sincronización manual desde Perseo, comprobación de codificación de MAURER y gestión de correos locales.
 - Catálogos: provincias, cantones y parroquias de Perseo; carga inicial automática y actualización
   manual de soporte.
 - Perfiles: catálogo, permisos y reemplazo de matriz.
@@ -124,6 +124,8 @@ colección `crear-cliente` y `editar-cliente`: el API ya no ofrece esas rutas.
    HTTP 200 puede contener incidencias en `data.errores`: revisar también ese arreglo y los contadores.
 3. Consultar `listar-clientes`: admite `busqueda`, `estado`, `sector` y `enPerseo` además de paginación.
    Los inactivos siguen visibles y los ausentes del proveedor quedan `enPerseo=false`, sin borrarse.
+   Para selectores usar `listar-opciones-clientes`: solo perfiles internos autenticados, sin
+   `cliente.ver`, con `busqueda`, `ids` CSV y respuesta mínima `{ id, razonSocial, estado }`.
 4. Ejecutar `buscar-cliente-maurer`: se espera `MAURER BOLAÑOS JURGEN SAMMY` cuando el origen
    entregue el nombre correcto. No asumir un ID entre ambientes: en el servidor verificado el
    26/11/2026 tiene `idPerseo=72`, no 62, y ya llega deteriorado desde Perseo.

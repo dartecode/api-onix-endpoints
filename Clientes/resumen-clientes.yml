@@ -1,7 +1,7 @@
 info:
   name: resumen-clientes
   type: http
-  seq: 5
+  seq: 6
 http:
   method: GET
   url: "{{URL}}/api/v1/clientes/resumen"

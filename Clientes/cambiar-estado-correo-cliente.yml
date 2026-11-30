@@ -1,7 +1,7 @@
 info:
   name: cambiar-estado-correo-cliente
   type: http
-  seq: 10
+  seq: 11
 http:
   method: PATCH
   url: "{{URL}}/api/v1/clientes/1/correos/1/estado"

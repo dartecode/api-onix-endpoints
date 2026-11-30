@@ -1,0 +1,30 @@
+info:
+  name: listar-opciones-clientes
+  type: http
+  seq: 2
+http:
+  method: GET
+  url: "{{URL}}/api/v1/clientes/opciones?pagina=1&limite=20"
+  params:
+    - name: busqueda
+      value: ""
+      type: query
+      disabled: true
+    - name: ids
+      value: "1,2"
+      type: query
+      disabled: true
+  auth:
+    type: bearer
+    token: "{{TOKEN}}"
+docs: |-
+  Solo perfiles internos autenticados. No requiere cliente.ver.
+  Selector liviano paginado para formularios. Respuesta mínima por cliente:
+  { id, razonSocial, estado }.
+
+  Filtros opcionales: busqueda (razón social, nombre comercial o identificación)
+  e ids (IDs separados por coma, ej. 1,2,3).
+
+  200: opciones en data y paginación en meta.
+  400: VALIDATION_ERROR si ids o paginación no son válidos.
+  403: FORBIDDEN si el perfil no es interno.
