@@ -1,0 +1,29 @@
+info:
+  name: editar-canal-zona
+  type: http
+  seq: 9
+http:
+  method: PATCH
+  url: "{{URL}}/api/v1/canales-zonas/1"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "nombre": "Entrada principal verificada",
+        "zonaPrivacidadConfigurada": true
+      }
+  auth:
+    type: bearer
+    token: "{{TOKEN}}"
+docs: |-
+  Reemplazar 1 por el id del canal/zona de data.canalesZonas, no por el ID del dispositivo.
+  Requiere dispositivo.editar. 200: canal/zona actualizado. nombre admite null para eliminarlo.
+  Para dar de baja enviar { "estado": "inactivo", "motivo": "Canal fuera de servicio." }.
+  Sin motivo de baja: 422 CHANNEL_REASON_REQUIRED. Para reactivar enviar { "estado": "activo" }.
+  No permite cambiar numero, tipo ni idDispositivo. Cuerpo vacío: 400 EMPTY_UPDATE.
+  Equipo inactivo: 409 DEVICE_INACTIVE; instalación inactiva: 409 INSTALLATION_INACTIVE.
+  Inexistente/fuera de alcance: 404 CHANNEL_NOT_FOUND; el acceso ajeno queda auditado.
+  El cambio aparece como CANAL_ZONA_ACTUALIZADO en el historial del dispositivo.

@@ -1,0 +1,20 @@
+info:
+  name: historial-dispositivo
+  type: http
+  seq: 10
+http:
+  method: GET
+  url: "{{URL}}/api/v1/dispositivos/1/historial?pagina=1&limite=20"
+  auth:
+    type: bearer
+    token: "{{TOKEN}}"
+docs: |-
+  Reemplazar 1 por el ID del dispositivo. Requiere dispositivo.ver.
+  200: data paginada, orden de más reciente a más antiguo; pagina desde 1, limite hasta 100.
+  Cada entrada incluye id, idUsuario, usuario { id, nombre } o null, accion, fecha,
+  motivo, anterior y nuevo. Las fotos usan snake_case y nunca incluyen secretos del equipo.
+  Eventos: DISPOSITIVO_CREADO, DISPOSITIVO_ACTUALIZADO, DISPOSITIVO_ESTADO,
+  DISPOSITIVO_CREDENCIAL_CAMBIADA y CANAL_ZONA_ACTUALIZADO.
+  Cambios de credencial: sin valores de credencial en anterior/nuevo (metadatos de aplicación permitidos).
+  La baja en cascada se refleja en canales_zonas de las fotos del evento DISPOSITIVO_ESTADO.
+  404 DEVICE_NOT_FOUND: equipo inexistente/fuera de alcance; el acceso ajeno queda auditado.

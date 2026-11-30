@@ -1,0 +1,34 @@
+info:
+  name: reemplazar-credencial-dispositivo
+  type: http
+  seq: 7
+http:
+  method: PUT
+  url: "{{URL}}/api/v1/dispositivos/1/credencial"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "usuario": "",
+        "contrasena": ""
+      }
+  auth:
+    type: bearer
+    token: "{{TOKEN}}"
+docs: |-
+  Reemplazar 1 por el ID del equipo y completar usuario/contraseña de prueba solo en tu copia local.
+  Los valores vacíos iniciales son intencionales: sin completarlos responde 400 VALIDATION_ERROR.
+  Requiere dispositivo.credencial. Ambos campos obligatorios; usuario hasta 100 y contraseña
+  hasta 1024 caracteres. No se recortan los espacios de la contraseña.
+  La clave de cifrado no se envía desde Bruno. En el backend local configurar DEVICE_VAULT=local
+  y DEVICE_CREDENTIALS_KEY (64 hex propios) y recrear el API para cargar el entorno.
+  204: sin cuerpo, sin sobre JSON. Consultar la ficha: tieneCredencial=true y, si estaba pendiente,
+  motivoEstado=Conector no disponible todavía. No se realiza una conexión al equipo.
+  El historial registra DISPOSITIVO_CREDENCIAL_CAMBIADA sin valores de credencial;
+  solo metadatos generales como aplicación. No existe una ruta para leerla en claro.
+  503 DEVICE_VAULT_UNAVAILABLE: falta clave/configuración o falla el proveedor de bóveda.
+  Equipo/instalación inactivos: 409 DEVICE_INACTIVE/INSTALLATION_INACTIVE.
+  No guardar credenciales reales en commits ni en documentación o capturas compartidas.

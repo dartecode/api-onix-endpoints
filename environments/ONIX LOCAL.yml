@@ -1,7 +1,7 @@
 name: ONIX LOCAL
 variables:
   - name: ID_DESAFIO
-    value: 57997acc-814d-4def-aeb7-67d59079bdbe
+    value: fdbca3ea-88cb-4edc-8ea8-b7970955bd22
     description: Último desafío capturado durante login o primer acceso
   - name: TOKEN_RENOVACION
     value: ""
@@ -10,5 +10,5 @@ variables:
     value: http://localhost:3000
     description: Base del API local, sin barra final (los endpoints usan {{URL}}/api/v1/...)
   - name: TOKEN
-    value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzNjIxZGVkNS00OTQ3LTQxZGEtODc1NC1mYjYzYjFjYjliNjQiLCJzaWQiOiIzMmE3MjVkYS1mNzNjLTRmOWMtOTgyNy1iNTA1MTM2NWUxN2IiLCJ0b2tlbl91c2UiOiJhY2Nlc3MiLCJpYXQiOjE3OTU0NjgyNzAsImV4cCI6MTc5NTQ2ODg3MCwiYXVkIjoib25peC1hcHBzIiwiaXNzIjoib25peC1hcGkifQ.1WIQku91SZGMtpXqSbAGFQ3r07Y7Ed5nebLjtPnxtU4
+    value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkZGYzN2U4ZC03ZjY0LTQxYzEtOWZmNC1jNzg2NDJlNzA4OWIiLCJzaWQiOiJhMDI3Y2I1MS01OTRiLTQwNmQtOWEzMC02NzkyNTdkYWM2NTYiLCJ0b2tlbl91c2UiOiJhY2Nlc3MiLCJpYXQiOjE3OTYwNjQzMzAsImV4cCI6MTc5NjA2NDkzMCwiYXVkIjoib25peC1hcHBzIiwiaXNzIjoib25peC1hcGkifQ.-DMVEE7RwAPdmdVM73B-w8bWrn-Ja1Pktmj1eid1SN8
     description: Bearer capturado por los pasos de autenticación

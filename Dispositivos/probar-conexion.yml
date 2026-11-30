@@ -1,0 +1,25 @@
+info:
+  name: probar-conexion
+  type: http
+  seq: 8
+http:
+  method: POST
+  url: "{{URL}}/api/v1/dispositivos/probar-conexion"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "conector": "hikvision_isapi"
+      }
+  auth:
+    type: bearer
+    token: "{{TOKEN}}"
+docs: |-
+  Requiere dispositivo.editar. El contrato de fase 1 recibe únicamente conector.
+  501 CONNECTOR_NOT_AVAILABLE es el resultado esperado, incluso con un código del catálogo.
+  No se realiza tráfico a dispositivos, no se revela una credencial y no cambia el estado del equipo.
+  No enviar idDispositivo, IP, puertos, usuario ni contraseña: esos campos no pertenecen a este DTO.
+  Los conectores reales y el flujo completo de conexión se incorporarán en fase 2.

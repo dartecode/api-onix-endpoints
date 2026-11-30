@@ -42,7 +42,7 @@ El script de login conserva las credenciales existentes del request, captura
 data.tokenAcceso y limpia TOKEN cuando no hay tokens. Leer el siguiente paso en data.paso.
 Escribir contraseñas y códigos directamente en el cuerpo de cada petición.
 Reemplazar los IDs de ejemplo en las URLs: UUID para usuarios; números para clientes,
-instalaciones, puestos y correos. El ID interno de un cliente no es su `idPerseo`.
+instalaciones, puestos, dispositivos, canales/zonas y correos. El ID interno de un cliente no es su `idPerseo`.
 Las peticiones nuevas usan `1` como ejemplo; copiar el `data.id` real antes de ejecutarlas.
 Los ejemplos de Catálogos usan provincia `17`, cantón `1701` y parroquia `170151` solo como
 referencia; obtener los IDs vigentes desde las consultas geográficas de cada ambiente.
@@ -104,6 +104,8 @@ Una sola sesión activa por cuenta: un login que emite sesión sustituye la ante
 - Instalaciones: las 11 rutas de instalaciones y puestos, con selección geográfica por IDs,
   horario, estado, ubicación desde mapa/GPS, verificación e historial.
 - Salud: live y ready.
+- Dispositivos: las 10 rutas de inventario, canales/zonas, credenciales, historial y conectores;
+  ejemplos de alta de NVR con 16 canales y panel con 8 zonas.
 - Auditoría: las seis rutas de consulta, detalle, resumen, acciones, clave pública y exportación
   ZIP firmada; filtros opcionales disponibles y desactivados en Params del listado.
 
@@ -297,6 +299,76 @@ Esta guía describe la aceptación manual; no acredita su ejecución contra un a
 Resultados del entorno Docker local del 26/11/2026, incluidas exclusiones y el problema de nombre
 en el origen: [evidencia del backend](../APIOnix/docs/integracion/VERIFICACION-LOCAL-20261126.md).
 
+## Dispositivos y canales
+
+Abrir **Dispositivos y canales** con ONIX LOCAL y una sesión completa en TOKEN. La carpeta
+incluye 11 peticiones para las 10 rutas: hay dos ejemplos de alta en el mismo endpoint.
+Reemplazar los IDs `1` por los IDs reales de instalación, dispositivo y canal según corresponda.
+Los ejemplos no capturan IDs automáticamente y no dependen de variables nuevas del ambiente.
+
+### Preparación
+
+1. Reconstruir el API con la rama de Dispositivos, aplicar migración y semilla. Iniciar sesión
+   nuevamente si cambiaron los permisos del perfil; la semilla revoca esas sesiones.
+2. Consultar una instalación **activa** en Instalaciones. Si no existe, crearla con una cuenta
+   autorizada y un cliente activo sincronizado desde Perseo. No asumir que la instalación 1
+   esté activa ni que los IDs sean iguales entre ambientes.
+3. Para probar credenciales en local, configurar `DEVICE_VAULT=local` y una clave propia de
+   64 hex en `DEVICE_CREDENTIALS_KEY`, dentro de `.env.docker` del backend. Recrear el API.
+   Bruno no recibe la clave de cifrado ni configuración AWS. Sin clave local, el inventario
+   funciona y guardar credenciales responde `503 DEVICE_VAULT_UNAVAILABLE`.
+
+### Recorrido sugerido
+
+| Orden | Petición | Resultado esperado |
+| --- | --- | --- |
+| 1 | `listar-conectores` | 200, catálogo con `disponible=false` |
+| 2 | `listar-dispositivos` | 200, lista en `data` y paginación en `meta` |
+| 3 | `crear-nvr-16-canales` | 201, 16 canales de video |
+| 4 | `crear-panel-8-zonas` | 201, 8 zonas de alarma |
+| 5 | `obtener-dispositivo` | 200, ficha del ID creado |
+| 6 | `editar-dispositivo` | 200, campos actualizados |
+| 7 | `reemplazar-credencial-dispositivo` | Completar campos vacíos localmente; 204 sin cuerpo |
+| 8 | `probar-conexion` | 501 `CONNECTOR_NOT_AVAILABLE`, esperado en fase 1 |
+| 9 | `editar-canal-zona` | 200, nombre/privacidad del canal actualizado |
+| 10 | `historial-dispositivo` | Cambios de equipo/canal y evento de credencial sin secretos |
+| 11 | `cambiar-estado-dispositivo` | 200, baja de equipo y canales activos con motivo |
+
+Guardar manualmente `data.id` del NVR y del panel. Para editar un canal usar su propio
+`data.canalesZonas[n].id`, no el ID del equipo. Después del PUT volver a consultar la ficha:
+`tieneCredencial=true`; nunca debe aparecer el usuario/contraseña del equipo ni el ID de bóveda.
+Después de la baja volver a consultar ficha e historial para comprobar la cascada lógica.
+
+Los equipos nuevos quedan `pendiente_conexion`: `Falta la credencial` si no tienen una o
+`Conector no disponible todavía` si ya la tienen. `estado` es el estado lógico; no confundirlo
+con `estadoComunicacion`. La fase 1 no ofrece una ruta para simular estados de comunicación.
+
+### Casos de error y permisos
+
+- Repetir serie activa en un alta: `409 DUPLICATE_SERIAL`; el error incluye la instalación del
+  conflicto si está en alcance. Dar de baja el equipo libera la serie. Si otro activo la usa,
+  reactivar el anterior debe responder el mismo 409.
+- Instalación inactiva: `409 INSTALLATION_INACTIVE`. Puesto ajeno o inactivo:
+  `422 POST_NOT_IN_INSTALLATION`. Puerto 65536, MAC/IP inválidas: `400 INVALID_NETWORK_ADDRESS`.
+- Mezclar canales de video con paneles, zonas de alarma con NVR o repetir números:
+  `422 INVALID_DEVICE_CHANNELS`. Gateway no admite canales ni los conectores de video actuales.
+- Edición vacía: `400 EMPTY_UPDATE`; `nombre: null` no es válido. Audio habilitado sin motivo:
+  `422 AUDIO_REASON_REQUIRED`. Baja de canal sin motivo: `422 CHANNEL_REASON_REQUIRED`.
+- Técnico crea/edita y reemplaza credenciales; Supervisor consulta pero recibe 403 al escribir;
+  Auditor interno consulta. Cliente consulta y Gerencia reciben `403 FORBIDDEN` al listar con
+  su matriz inicial. Superadmin/Administrador reciben consulta, edición y credenciales.
+- Cliente administrador y Responsable consultan según su alcance por cliente en fase 1.
+  Ficha o filtro explícito de otra empresa: 404 auditado; listado sin filtros no incluye equipos ajenos.
+- Las credenciales se escriben solo por PUT o en alta con el permiso adicional. El historial
+  conserva `DISPOSITIVO_CREDENCIAL_CAMBIADA` sin valores de credencial. En Auditoría se pueden
+  filtrar recursos `dispositivos` y `canales_zonas` con sus IDs y permiso de consulta adecuado.
+
+Las comprobaciones son manuales; no ejecutar altas repetidamente esperando que sean idempotentes.
+La baja no elimina inventario y reactivar no reactiva automáticamente los canales.
+Reglas: [DISPOSITIVOS.md](../APIOnix/docs/funcionalidad/DISPOSITIVOS.md).
+Evidencia del backend: [verificación local del 30/11/2026](../APIOnix/docs/integracion/VERIFICACION-DISPOSITIVOS-20261130.md).
+Estos enlaces no acreditan ejecución desde Bruno ni aceptación en otro ambiente.
+
 ## Auditoría
 
 Abrir **Auditoría** y usar una sesión completa del actor. Aplicar primero las migraciones y
@@ -409,12 +481,14 @@ Este recorrido no acredita aceptación desde la interfaz de Bruno ni desde el fr
 
 ## Respuestas y comprobación manual
 
-Éxito: `{ success: true, statusCode, data, meta?, path, timestamp }`.
+Éxito JSON: `{ success: true, statusCode, data, meta?, path, timestamp }`.
 Error: `{ success: false, statusCode, code, message, details?, path, timestamp }`.
-Leer datos JSON dentro de data. Exportar auditoría con éxito devuelve un ZIP binario, sin
+Leer datos JSON dentro de data. Reemplazar credencial de dispositivo devuelve 204 sin cuerpo.
+Exportar auditoría con éxito devuelve un ZIP binario, sin
 sobre JSON; sus errores sí usan el sobre anterior. 400 validación; 401 credenciales/sesión; 403 permisos o
 sesión restringida; 404 inexistente/fuera de alcance; 409 duplicado/conflicto;
-422 regla de negocio; 503 base/correo/proveedor no disponible.
+422 regla de negocio; 501 conector de dispositivo no disponible todavía;
+503 base/correo/proveedor/bóveda no disponible.
 
 1. Completar login inicial y MFA; comprobar me con sesión completa.
 2. Cambiar clave desde el perfil: clave actual incorrecta → 401; confirmación

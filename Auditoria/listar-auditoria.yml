@@ -58,7 +58,7 @@ docs: |-
   idUsuario: UUID del actor. accion: uno o varios códigos del catálogo separados por coma.
   grupo: configuracion, datos_personales, sesiones o seguridad.
   recurso: auditoria_sensible, catalogos, usuarios, sesiones, mfa_desafios, clientes,
-  cliente_correos, roles, instalaciones o puestos. idRecurso: texto de hasta 100 caracteres.
+  cliente_correos, roles, instalaciones, puestos, dispositivos o canales_zonas. idRecurso: texto de hasta 100 caracteres.
   Para toda la historia de una entidad habilitar recurso e idRecurso con sus valores reales;
   no confundir idRecurso con el data.id de la entrada de auditoría.
   idCliente: ID interno positivo del cliente, no idPerseo. resultado: exito, denegado o error.

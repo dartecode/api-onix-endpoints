@@ -1,0 +1,19 @@
+info:
+  name: obtener-dispositivo
+  type: http
+  seq: 5
+http:
+  method: GET
+  url: "{{URL}}/api/v1/dispositivos/1"
+  auth:
+    type: bearer
+    token: "{{TOKEN}}"
+docs: |-
+  Reemplazar 1 por el data.id del dispositivo. Requiere dispositivo.ver.
+  200: ficha en data, con instalacion { id, nombre }, idCliente, idInstalacion, idPuesto,
+  datos de inventario/red, estado, estadoComunicacion, motivoEstado y canalesZonas.
+  Cada canal/zona tiene su propio id, idDispositivo, numero, nombre, tipo,
+  zonaPrivacidadConfigurada, estado y motivoBaja. Usar ese id para editar-canal-zona.
+  Solo tieneCredencial indica si hay credencial; no se devuelven usuario/contraseña del equipo,
+  material cifrado ni ID de bóveda. La ficha de un equipo inactivo sigue disponible en su alcance.
+  404 DEVICE_NOT_FOUND: inexistente/fuera de alcance; el acceso ajeno queda auditado.

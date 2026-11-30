@@ -1,0 +1,34 @@
+info:
+  name: editar-dispositivo
+  type: http
+  seq: 6
+http:
+  method: PATCH
+  url: "{{URL}}/api/v1/dispositivos/1"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "nombre": "NVR principal actualizado Bruno",
+        "ipDdns": "192.168.1.21",
+        "puertos": { "http": 80, "rtsp": 554 },
+        "audioHabilitado": false
+      }
+  auth:
+    type: bearer
+    token: "{{TOKEN}}"
+docs: |-
+  Reemplazar 1 por el ID real de un dispositivo activo. Requiere dispositivo.editar.
+  200: ficha actualizada. Omitir campos conserva sus valores; null elimina campos anulables
+  (por ejemplo idPuesto, numeroSerie, ipDdns, puertos, conector o motivoAudio).
+  nombre y audioHabilitado no admiten null. Audio habilitado exige motivoAudio.
+  Instalación, tipo de equipo y topología no se cambian: no enviar idInstalacion, tipoEquipo,
+  credencial ni canalesZonas. Editar cada canal mediante editar-canal-zona; credenciales mediante PUT.
+  Cuerpo vacío: 400 EMPTY_UPDATE; puertos fuera de 1–65535, MAC/IP/dominio inválidos:
+  400 INVALID_NETWORK_ADDRESS. Serie ocupada: 409 DUPLICATE_SERIAL.
+  Equipo inactivo: 409 DEVICE_INACTIVE; instalación inactiva: 409 INSTALLATION_INACTIVE.
+  Puesto ajeno/inactivo: 422 POST_NOT_IN_INSTALLATION. Conector incompatible: 422 INVALID_CONNECTOR.
+  Consultar historial para comprobar DISPOSITIVO_ACTUALIZADO con anterior/nuevo sin secretos.

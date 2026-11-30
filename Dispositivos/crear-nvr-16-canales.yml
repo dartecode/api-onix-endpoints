@@ -1,0 +1,64 @@
+info:
+  name: crear-nvr-16-canales
+  type: http
+  seq: 3
+http:
+  method: POST
+  url: "{{URL}}/api/v1/dispositivos"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "idInstalacion": 1,
+        "nombre": "NVR principal Bruno",
+        "tipoEquipo": "nvr",
+        "marca": "Hikvision",
+        "modelo": "NVR 16 canales",
+        "numeroSerie": "BRUNO-NVR-001",
+        "macAddress": "02:00:00:00:00:01",
+        "ipDdns": "192.168.1.20",
+        "puertos": { "http": 80, "rtsp": 554 },
+        "protocolo": "http",
+        "conector": "hikvision_isapi",
+        "audioHabilitado": false,
+        "canalesZonas": [
+          { "numero": "1", "nombre": "Entrada", "tipo": "canal_video" },
+          { "numero": "2", "nombre": "Recepción", "tipo": "canal_video" },
+          { "numero": "3", "nombre": "Pasillo", "tipo": "canal_video" },
+          { "numero": "4", "nombre": "Bodega", "tipo": "canal_video" },
+          { "numero": "5", "tipo": "canal_video" },
+          { "numero": "6", "tipo": "canal_video" },
+          { "numero": "7", "tipo": "canal_video" },
+          { "numero": "8", "tipo": "canal_video" },
+          { "numero": "9", "tipo": "canal_video" },
+          { "numero": "10", "tipo": "canal_video" },
+          { "numero": "11", "tipo": "canal_video" },
+          { "numero": "12", "tipo": "canal_video" },
+          { "numero": "13", "tipo": "canal_video" },
+          { "numero": "14", "tipo": "canal_video" },
+          { "numero": "15", "tipo": "canal_video" },
+          { "numero": "16", "tipo": "canal_video" }
+        ]
+      }
+  auth:
+    type: bearer
+    token: "{{TOKEN}}"
+docs: |-
+  Requiere dispositivo.editar. Reemplazar idInstalacion por una instalación activa de tu alcance.
+  El ejemplo no incluye credenciales y no intenta conectar con la IP indicada.
+  201: data.canalesZonas tiene 16 canales, tieneCredencial=false, estadoComunicacion=pendiente_conexion
+  y motivoEstado=Falta la credencial. Guardar data.id del equipo y data.canalesZonas[0].id del canal.
+  Repetir con la misma serie activa: 409 DUPLICATE_SERIAL; details.instalacion incluye id y nombre
+  si la instalación del conflicto está dentro del alcance. Cambiar la serie para otro equipo.
+  Opcionales adicionales: idPuesto, firmware, motivoAudio, fechaInstalacion e idTecnico (UUID de usuario activo).
+  idPuesto debe estar activo y pertenecer a la instalación; si no, 422 POST_NOT_IN_INSTALLATION.
+  Instalación inactiva: 409 INSTALLATION_INACTIVE. Instalación inexistente/ajena: 404 INSTALLATION_NOT_FOUND;
+  el acceso fuera de alcance queda auditado. IP/dominio, MAC o puertos inválidos: 400 INVALID_NETWORK_ADDRESS.
+  Audio habilitado exige motivoAudio. Números de canal repetidos/tipos incompatibles: 422 INVALID_DEVICE_CHANNELS.
+  Para una cámara o DVR cambiar tipoEquipo a camara_ip/dvr y adaptar la lista de canales.
+  Para gateway usar tipoEquipo=gateway, canalesZonas=[] y conector=null (no admite los conectores de video).
+  Se puede incluir credencial { usuario, contrasena } solo con dispositivo.credencial además de editar;
+  exige bóveda configurada. La respuesta solo expone tieneCredencial, nunca la credencial ni el ID de bóveda.

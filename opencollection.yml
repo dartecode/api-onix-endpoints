@@ -24,6 +24,8 @@ docs: |-
   inicialmente solo del Superadministrador. La semilla retira ese permiso del Administrador.
   Instalaciones usan idCanton/idParroquia del catálogo; provincia derivada del cantón.
   Instalaciones y puestos: 11 rutas, horarios nocturnos/24 horas y auditoría con motivo null en PUESTO_*.
+  Dispositivos y canales: 10 rutas, ejemplos NVR de 16 canales/panel de 8 zonas y credenciales cifradas.
+  Reemplazo de credencial: 204 sin cuerpo. Prueba de conexión fase 1: 501 CONNECTOR_NOT_AVAILABLE.
   Auditoría: seis rutas, permisos de alcance acumulables y exportación con auditoria.exportar.
   Consultas por fechas (desde obligatorio, máximo 366 días), catálogo con grupos múltiples.
   Exportación V1 hasta 10000 filas: ZIP firmado Ed25519; exceso: 422 AUDIT_EXPORT_TOO_LARGE.

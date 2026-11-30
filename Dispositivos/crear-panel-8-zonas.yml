@@ -1,0 +1,41 @@
+info:
+  name: crear-panel-8-zonas
+  type: http
+  seq: 4
+http:
+  method: POST
+  url: "{{URL}}/api/v1/dispositivos"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "idInstalacion": 1,
+        "nombre": "Panel de alarma Bruno",
+        "tipoEquipo": "panel_alarma",
+        "numeroSerie": "BRUNO-PANEL-001",
+        "ipDdns": "192.168.1.30",
+        "canalesZonas": [
+          { "numero": "1", "nombre": "Puerta principal", "tipo": "zona_alarma" },
+          { "numero": "2", "nombre": "Recepción", "tipo": "zona_alarma" },
+          { "numero": "3", "nombre": "Bodega", "tipo": "zona_alarma" },
+          { "numero": "4", "nombre": "Patio", "tipo": "zona_alarma" },
+          { "numero": "5", "tipo": "zona_alarma" },
+          { "numero": "6", "tipo": "zona_alarma" },
+          { "numero": "7", "tipo": "zona_alarma" },
+          { "numero": "8", "tipo": "zona_alarma" }
+        ]
+      }
+  auth:
+    type: bearer
+    token: "{{TOKEN}}"
+docs: |-
+  Requiere dispositivo.editar. Reemplazar idInstalacion por una instalación activa.
+  201: ocho elementos en data.canalesZonas, todos tipo=zona_alarma;
+  estadoComunicacion=pendiente_conexion, motivoEstado=Falta la credencial.
+  Guardar data.id del panel y los IDs de las zonas; no confundirlos con los del NVR.
+  Cambiar un tipo a canal_video o repetir un número: 422 INVALID_DEVICE_CHANNELS.
+  No enviar hikvision_isapi/onvif: el catálogo actual solo los admite para equipos de video.
+  Repetir serie activa: 409 DUPLICATE_SERIAL. La fase 1 no tiene conectores de panel implementados.

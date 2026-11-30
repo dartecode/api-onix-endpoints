@@ -1,0 +1,30 @@
+info:
+  name: cambiar-estado-dispositivo
+  type: http
+  seq: 11
+http:
+  method: PATCH
+  url: "{{URL}}/api/v1/dispositivos/1/estado"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "estado": "inactivo",
+        "motivo": "Equipo retirado al terminar la verificación en Bruno."
+      }
+  auth:
+    type: bearer
+    token: "{{TOKEN}}"
+docs: |-
+  Ejecutar al final del recorrido. Reemplazar 1 por el ID del equipo. Requiere dispositivo.editar.
+  Cambia estado lógico (activo/inactivo), no estadoComunicacion. motivo obligatorio, máximo 500.
+  200: ficha con estado=inactivo, motivoBaja y eliminadoEn; los canales/zonas que estaban activos
+  quedan inactivos con el mismo motivo en una transacción. No se elimina físicamente el equipo.
+  Consultar ficha e historial después. La baja libera la serie para registrar otro equipo activo.
+  Reactivar exige estado=activo y motivo; instalación y puesto válidos y serie no ocupada.
+  Reactivar NO reactiva automáticamente los canales: hacerlo explícitamente en editar-canal-zona.
+  Serie ocupada al reactivar: 409 DUPLICATE_SERIAL; instalación inactiva: 409 INSTALLATION_INACTIVE.
+  400 VALIDATION_ERROR por estado/motivo; 404 DEVICE_NOT_FOUND por inexistencia/fuera de alcance.

@@ -1,0 +1,57 @@
+info:
+  name: listar-dispositivos
+  type: http
+  seq: 2
+http:
+  method: GET
+  url: "{{URL}}/api/v1/dispositivos?pagina=1&limite=20"
+  params:
+    - name: pagina
+      value: "1"
+      type: query
+    - name: limite
+      value: "20"
+      type: query
+    - name: idCliente
+      value: "1"
+      type: query
+      disabled: true
+    - name: idInstalacion
+      value: "1"
+      type: query
+      disabled: true
+    - name: idPuesto
+      value: "1"
+      type: query
+      disabled: true
+    - name: tipoEquipo
+      value: nvr
+      type: query
+      disabled: true
+    - name: estadoComunicacion
+      value: pendiente_conexion
+      type: query
+      disabled: true
+    - name: estado
+      value: activo
+      type: query
+      disabled: true
+    - name: busqueda
+      value: Bruno
+      type: query
+      disabled: true
+  auth:
+    type: bearer
+    token: "{{TOKEN}}"
+docs: |-
+  Requiere dispositivo.ver. 200: lista en data y paginación en meta; pagina desde 1, limite hasta 100.
+  Incluye activos e inactivos salvo filtro estado. Los filtros opcionales están desactivados en Params:
+  habilitar solo los necesarios y reemplazar los IDs por los del ambiente.
+  idCliente, idInstalacion e idPuesto: enteros positivos. idCliente es el ID interno, no idPerseo.
+  tipoEquipo: camara_ip, nvr, dvr, panel_alarma o gateway. estado: activo/inactivo (estado lógico).
+  estadoComunicacion: en_linea, degradado, sin_senal, sin_grabacion, hora_desfasada,
+  pendiente_conexion o mantenimiento. No confundirlo con estado lógico.
+  busqueda cubre nombre, serie, marca, modelo e IP/dominio; todos los filtros se combinan.
+  El listado respeta el alcance por cliente. Filtro explícito de cliente o instalación ajena:
+  404 auditado. Sin filtro, los equipos ajenos no aparecen.
+  Matriz inicial: Supervisor y Auditor interno consultan; Cliente consulta y Gerencia reciben 403.

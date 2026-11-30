@@ -1,0 +1,22 @@
+info:
+  name: Dispositivos y canales
+  type: folder
+  seq: 10
+docs:
+  content: |-
+    Fase 1: inventario, canales de video, zonas de alarma y credenciales cifradas.
+    Usar ONIX LOCAL y TOKEN de una sesión completa. Reemplazar los IDs numéricos de ejemplo
+    por los IDs reales del ambiente. No hay captura automática de IDs ni tests.
+    Consulta: dispositivo.ver; alta/edición/estado/canales/prueba: dispositivo.editar;
+    reemplazo de credencial: dispositivo.credencial. Agregar credencial al alta exige ambos permisos.
+    Orden sugerido: catálogo, listado, alta NVR/panel, ficha, edición, credencial, prueba,
+    canal e historial. Ejecutar la baja al final y volver a consultar ficha/historial.
+    Los ejemplos de alta no incluyen secretos. Completar la credencial solo en la petición
+    local correspondiente; la clave de cifrado de la bóveda se configura en el backend, no en Bruno.
+    Todo equipo nuevo queda pendiente_conexion. Sin conectores implementados:
+    probar-conexion devuelve 501 CONNECTOR_NOT_AVAILABLE, no una conexión correcta simulada.
+    La baja lógica inactiva los canales/zonas activos con el mismo motivo. Reactivar el equipo
+    no reactiva automáticamente los canales. No se elimina físicamente el inventario.
+    Casos y permisos: README.md, sección Dispositivos y canales.
+    Contrato y reglas: APIOnix/docs/funcionalidad/DISPOSITIVOS.md y OpenAPI.
+  type: text/markdown
