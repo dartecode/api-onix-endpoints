@@ -1,0 +1,34 @@
+info:
+  name: crear-responsable-instalacion
+  type: http
+  seq: 10
+http:
+  method: POST
+  url: "{{URL}}/api/v1/usuarios"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "usuario": "responsable.local",
+        "nombres": "Responsable de instalación",
+        "correo": "responsable@example.invalid",
+        "perfil": "clienteResponsableInstalacion",
+        "idCliente": 1,
+        "idsInstalaciones": [1]
+      }
+  auth:
+    type: bearer
+    token: "{{TOKEN}}"
+docs: |-
+  Reemplazar usuario/correo e IDs por datos válidos de tu ambiente. El correo recibe el acceso.
+  usuario.crear + usuario.asignarPerfil. Al menos una instalación activa del mismo cliente.
+  Un actor cliente solo crea cuentas de su propio cliente y asigna dentro de su alcance.
+  201: instalaciones [{ id, nombre }] en data, IDs repetidos deduplicados.
+  422 INSTALACIONES_REQUERIDAS: idsInstalaciones omitido o vacío para Responsable.
+  422 INSTALACION_INVALIDA: instalación inexistente, inactiva o de otro cliente (actor interno).
+  403 auditado: actor cliente intenta asignar instalación fuera de alcance.
+  422 INSTALLATIONS_NOT_ALLOWED: otro perfil con idsInstalaciones.
+  503 MAIL_UNAVAILABLE: la cuenta pudo crearse, restablecer acceso sin repetir el alta.

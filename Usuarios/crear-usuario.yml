@@ -35,6 +35,8 @@ docs: |-
   Sesión completa con usuario.crear y usuario.asignarPerfil. El sistema genera
   una contraseña temporal y la envía por correo; no enviar contrasenaTemporal.
   Para un perfil de cliente creado por un actor interno añadir idCliente numérico.
+  Para Responsable incluir idsInstalaciones con al menos una instalación activa de ese cliente;
+  ejemplo en crear-responsable-instalacion. Otros perfiles rechazan ese campo con 422.
   201: usuario en data (id, usuario, nombres, correo, perfil, etc.).
   400: validación; 403: permiso/perfil; 409: duplicado; 422 CLIENTE_REQUERIDO.
   503 MAIL_UNAVAILABLE puede significar que ya se creó: restablecer contraseña,

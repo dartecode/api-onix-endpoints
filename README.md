@@ -95,7 +95,7 @@ Una sola sesión activa por cuenta: un login que emite sesión sustituye la ante
 - Autenticacion/MFA: login, me, edición propia, renovación, cierre, cambios de contraseña,
   configuración correo/TOTP, verificación, confirmación, estado y desactivación MFA.
 - Usuarios: alta, listado general o filtrado por cliente, consulta, edición,
-  estado, desbloqueo, restablecimiento y consulta/reinicio MFA.
+  estado, desbloqueo, restablecimiento, consulta/reinicio MFA y asignaciones del Responsable.
 - Clientes: listado y filtros, opciones para selectores internos, ficha, resumen, historial,
   sincronización manual desde Perseo, comprobación de codificación de MAURER y gestión de correos locales.
 - Catálogos: provincias, cantones y parroquias de Perseo; carga inicial automática y actualización
@@ -114,6 +114,26 @@ las reglas y el alcance; Prisma realiza el acceso a datos. Los perfiles de clien
 alcance limitado a su cliente, siempre que su matriz les conceda el permiso de la operación.
 
 ## Clientes y Perseo
+
+### Alcance del Responsable por instalación
+
+Aplicar primero la migración `20261201161257_alcance_instalacion` y `pnpm db:seed`, y
+reconstruir el API. Cambiar de rama no revierte la base. Los Responsables existentes sin
+asignaciones quedan con alcance vacío hasta que el panel les asigne instalaciones.
+
+Con una sesión administradora usar `Usuarios/crear-responsable-instalacion` o
+`Usuarios/asignar-instalaciones-responsable`, reemplazando los IDs del ejemplo. Para el
+Responsable, `idsInstalaciones` exige al menos una activa del mismo cliente. Omitir el campo
+en PATCH conserva asignaciones; enviarlo reemplaza el conjunto. Un cambio efectivo revoca
+su sesión; la respuesta de usuario incluye `instalaciones: [{ id, nombre }]`.
+
+Reabrir sesión como Responsable: `/autenticacion/me`, `/portal/resumen` y `/dispositivos`
+solo deben mostrar instalaciones asignadas activas. Un ID no asignado del mismo cliente en
+portal, dispositivo o historial → 404 auditado. Instalaciones/mapa requieren además sus
+permisos: el alcance no los concede. Desactivar una instalación asignada la retira del
+alcance desde la siguiente petición. Cliente administrador conserva todas las de su empresa.
+
+### Catálogo comercial
 
 Perseo administra los datos comerciales y el estado `activo`/`inactivo`. Se retiraron de la
 colección `crear-cliente` y `editar-cliente`: el API ya no ofrece esas rutas.
