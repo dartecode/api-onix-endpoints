@@ -32,3 +32,5 @@ docs: |-
   Equipo inactivo: 409 DEVICE_INACTIVE; instalación inactiva: 409 INSTALLATION_INACTIVE.
   Inexistente/fuera de alcance: 404 CHANNEL_NOT_FOUND; el acceso ajeno queda auditado.
   El cambio aparece como CANAL_ZONA_ACTUALIZADO en el historial del dispositivo.
+  Con equipo/instalación inactivos solo se puede confirmar baja manual con estado=inactivo y
+  motivo, sin otros campos. Excluye al canal de una restauración pendiente por instalación.

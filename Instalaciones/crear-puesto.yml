@@ -25,3 +25,4 @@ docs: |-
   contratado obligatorio (booleano). 201: puesto en data; guardar data.id para editarlo.
   409 DUPLICATE_RECORD: nombre repetido en la instalación; 404 INSTALLATION_NOT_FOUND.
   Audita PUESTO_CREADO con motivo=null y nuevo.puesto_nombre.
+  Instalación inactiva: 409 INSTALLATION_INACTIVE; no se guarda el puesto.

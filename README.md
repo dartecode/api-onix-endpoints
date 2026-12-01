@@ -307,7 +307,7 @@ transacción. No hace falta enviar el PUT para retirarlo; si se vuelve a concede
 
 1. Crear un puesto, editar su nombre y cambiar su estado; usar el ID del puesto en `/puestos/:id`.
 2. Consultar `historial-instalacion` usando el ID de la instalación padre. Las entradas nuevas
-   `PUESTO_CREADO`, `PUESTO_ACTUALIZADO` y `PUESTO_ESTADO` deben tener `motivo: null` y
+   manuales `PUESTO_CREADO`, `PUESTO_ACTUALIZADO` y `PUESTO_ESTADO` deben tener `motivo: null` y
    `nuevo.puesto_nombre`; las actualizaciones conservan el nombre anterior en `anterior`.
 3. Cambiar el estado de la instalación con motivo: su entrada `INSTALACION_ESTADO` sí lo conserva.
    El estado de un puesto solo recibe `estado`, no `motivo`. Los históricos no se reescriben.
@@ -315,6 +315,29 @@ transacción. No hace falta enviar el PUT para retirarlo; si se vuelve a concede
    `instalacion.verificarUbicacion`: `verificada`. Registrar requiere `instalacion.ubicar`.
 5. Sin coordenadas, verificar devuelve `422 LOCATION_MISSING`. Con coordenadas y permiso,
    `verificar-ubicacion` devuelve `200` y registra actor/fecha de verificación.
+
+### Baja/reactivación en cadena
+
+Aplicar `20261201210813_baja_cadena_instalacion` y reconstruir el API. No requiere semilla
+adicional. Las marcas anteriores son null: no se interpretan motivos históricos. Cambiar de
+rama no revierte la base.
+
+1. Preparar una instalación con puestos, equipos y canales activos y otros ya inactivos.
+2. Ejecutar `cambiar-estado-instalacion` como Administrador: deben quedar todos inactivos y
+   los conteos activos en cero. Cada recurso afectado tiene evento con antes/después; los hijos
+   anotan "baja por desactivación de la instalación" y la instalación conserva el motivo enviado.
+3. Repetir la baja: no debe duplicar eventos ni cambiar el lote. Crear o activar puestos durante
+   el cierre responde 409 INSTALLATION_INACTIVE.
+4. Confirmar manualmente la baja de un puesto, equipo o canal para excluirlo de restauración.
+   Para canal con padres inactivos enviar solo estado=inactivo y motivo, sin otros campos;
+   una baja manual de equipo excluye también sus canales.
+5. Ejecutar `reactivar-instalacion`: solo vuelven las bajas de la cadena, conservando las previas
+   y las manuales posteriores. Se conservan los puestos asignados y los usuarios responsables.
+6. Si se ocupó la serie de un equipo durante la baja: 409 DUPLICATE_SERIAL, sin restaurar nada
+   parcialmente. Un canal marcado con equipo no restaurable: 409 INSTALLATION_REACTIVATION_CONFLICT.
+7. Verificar historial-instalacion e historial-dispositivo; con Responsable, comprobar que portal
+   y /autenticacion/me pierden/recuperan la instalación. Una instalación antigua sin marca de
+   cadena se reactiva sin levantar sus hijos automáticamente.
 
 Reglas y contrato: [INSTALACIONES.md](../APIOnix/docs/funcionalidad/INSTALACIONES.md) y OpenAPI.
 Esta guía describe la aceptación manual; no acredita su ejecución contra un ambiente concreto.
@@ -417,7 +440,8 @@ Un cuerpo válido devuelve 501. Un puerto 65536 o IP/dominio inválido devuelve 
   filtrar recursos `dispositivos` y `canales_zonas` con sus IDs y permiso de consulta adecuado.
 
 Las comprobaciones son manuales; no ejecutar altas repetidamente esperando que sean idempotentes.
-La baja no elimina inventario y reactivar no reactiva automáticamente los canales.
+La baja no elimina inventario. Reactivar manualmente un equipo no reactiva automáticamente
+sus canales; la cadena de instalación restaura únicamente los que bajaron por su operación.
 Reglas: [DISPOSITIVOS.md](../APIOnix/docs/funcionalidad/DISPOSITIVOS.md).
 Evidencia del backend: [verificación local del 30/11/2026](../APIOnix/docs/integracion/VERIFICACION-DISPOSITIVOS-20261130.md).
 Estos enlaces no acreditan ejecución desde Bruno ni aceptación en otro ambiente.
