@@ -16,6 +16,7 @@ http:
     token: "{{TOKEN}}"
 docs: |-
   Reemplazar el UUID de ejemplo en la URL por el ID del usuario objetivo.
-  usuario.editar. Enviar solo cambios: nombres, correo, perfil.
+  usuario.editar. Enviar solo cambios: nombres, correo, perfil, idsInstalaciones.
+  idsInstalaciones reemplaza las asignaciones del Responsable; usar asignar-instalaciones-responsable.
   Cambiar perfil exige además usuario.asignarPerfil y revoca sesión objetivo.
   200: usuario en data; 409: correo duplicado.
