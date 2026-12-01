@@ -6,6 +6,9 @@ http:
   method: GET
   url: "{{URL}}/api/v1/clientes/opciones?pagina=1&limite=20"
   params:
+    - name: estado
+      value: activo
+      type: query
     - name: busqueda
       value: ""
       type: query
@@ -23,8 +26,10 @@ docs: |-
   { id, razonSocial, estado }.
 
   Filtros opcionales: busqueda (razón social, nombre comercial o identificación)
-  e ids (IDs separados por coma, ej. 1,2,3).
+  e ids (IDs separados por coma, ej. 1,2,3), y estado comercial (activo/inactivo).
+  El ejemplo envía estado=activo para Nueva instalación y Nuevo usuario.
+  Desactivar estado incluye ambos estados comerciales. Se excluyen bajas lógicas.
 
   200: opciones en data y paginación en meta.
-  400: VALIDATION_ERROR si ids o paginación no son válidos.
+  400: VALIDATION_ERROR si estado, ids o paginación no son válidos.
   403: FORBIDDEN si el perfil no es interno.
