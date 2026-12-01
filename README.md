@@ -340,6 +340,22 @@ Los ejemplos no capturan IDs automáticamente y no dependen de variables nuevas 
    Bruno no recibe la clave de cifrado ni configuración AWS. Sin clave local, el inventario
    funciona y guardar credenciales responde `503 DEVICE_VAULT_UNAVAILABLE`.
 
+### Puesto por canal/zona
+
+Aplicar la migración `20261201200847_puesto_por_canal` y reconstruir el API; este ajuste no
+requiere semilla adicional. Los canales anteriores quedan con `idPuesto: null`. La base no
+se revierte al cambiar de rama.
+
+Crear dos puestos activos en una instalación. Reemplazar los `idPuesto` de los canales 1 y 2
+de `crear-nvr-16-canales` por esos IDs, o enviar null si no se van a asignar. El puesto de cada
+canal es independiente del puesto del equipo: omitirlo no hereda ninguna asignación.
+
+En `editar-canal-zona`, un ID asigna/cambia el puesto, omitirlo conserva y null desasigna.
+Inexistente, inactivo o de otra instalación → 422 `POST_NOT_IN_INSTALLATION`, sin cambios;
+en alta tampoco debe quedar un equipo parcial. Revisar `id_puesto` antes/después en historial.
+El alcance por instalación del Responsable se mantiene: un canal no asignado → 404 auditado,
+incluso teniendo permiso de edición. Las respuestas de canal, ficha y listado incluyen idPuesto.
+
 ### Recorrido sugerido
 
 | Orden | Petición | Resultado esperado |
@@ -352,7 +368,7 @@ Los ejemplos no capturan IDs automáticamente y no dependen de variables nuevas 
 | 6 | `editar-dispositivo` | 200, campos actualizados |
 | 7 | `reemplazar-credencial-dispositivo` | Completar campos vacíos localmente; 204 sin cuerpo |
 | 8 | `probar-conexion` | Cuerpo completo de ejemplo → 501 `CONNECTOR_NOT_AVAILABLE` |
-| 9 | `editar-canal-zona` | 200, nombre/privacidad del canal actualizado |
+| 9 | `editar-canal-zona` | 200, puesto/nombre/privacidad del canal actualizados |
 | 10 | `historial-dispositivo` | Cambios de equipo/canal y evento de credencial sin secretos |
 | 11 | `cambiar-estado-dispositivo` | 200, baja de equipo y canales activos con motivo |
 
