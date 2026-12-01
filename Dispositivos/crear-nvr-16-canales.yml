@@ -25,8 +25,8 @@ http:
         "conector": "hikvision_isapi",
         "audioHabilitado": false,
         "canalesZonas": [
-          { "numero": "1", "nombre": "Entrada", "tipo": "canal_video" },
-          { "numero": "2", "nombre": "Recepción", "tipo": "canal_video" },
+          { "numero": "1", "nombre": "Entrada", "tipo": "canal_video", "idPuesto": 1 },
+          { "numero": "2", "nombre": "Recepción", "tipo": "canal_video", "idPuesto": 2 },
           { "numero": "3", "nombre": "Pasillo", "tipo": "canal_video" },
           { "numero": "4", "nombre": "Bodega", "tipo": "canal_video" },
           { "numero": "5", "tipo": "canal_video" },
@@ -48,6 +48,7 @@ http:
     token: "{{TOKEN}}"
 docs: |-
   Requiere dispositivo.editar. Reemplazar idInstalacion por una instalación activa de tu alcance.
+  Reemplazar idPuesto de los canales 1 y 2 por puestos activos de esa instalación (o enviar null).
   El ejemplo no incluye credenciales y no intenta conectar con la IP indicada.
   201: data.canalesZonas tiene 16 canales, tieneCredencial=false, estadoComunicacion=pendiente_conexion
   y motivoEstado=Falta la credencial. Guardar data.id del equipo y data.canalesZonas[0].id del canal.
@@ -55,6 +56,9 @@ docs: |-
   si la instalación del conflicto está dentro del alcance. Cambiar la serie para otro equipo.
   Opcionales adicionales: idPuesto, firmware, motivoAudio, fechaInstalacion e idTecnico (UUID de usuario activo).
   idPuesto debe estar activo y pertenecer a la instalación; si no, 422 POST_NOT_IN_INSTALLATION.
+  Cada canal/zona también admite idPuesto propio, independiente del puesto del equipo.
+  Omitirlo o enviar null en el alta deja ese canal sin puesto; la respuesta lo incluye como null.
+  Un puesto inválido de cualquier canal rechaza todo el alta sin equipo ni canales parciales.
   Instalación inactiva: 409 INSTALLATION_INACTIVE. Instalación inexistente/ajena: 404 INSTALLATION_NOT_FOUND;
   el acceso fuera de alcance queda auditado. IP/dominio, MAC o puertos inválidos: 400 INVALID_NETWORK_ADDRESS.
   Audio habilitado exige motivoAudio. Números de canal repetidos/tipos incompatibles: 422 INVALID_DEVICE_CHANNELS.

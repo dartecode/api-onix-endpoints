@@ -13,6 +13,7 @@ http:
     data: |-
       {
         "nombre": "Entrada principal verificada",
+        "idPuesto": 1,
         "zonaPrivacidadConfigurada": true
       }
   auth:
@@ -21,6 +22,10 @@ http:
 docs: |-
   Reemplazar 1 por el id del canal/zona de data.canalesZonas, no por el ID del dispositivo.
   Requiere dispositivo.editar. 200: canal/zona actualizado. nombre admite null para eliminarlo.
+  Reemplazar idPuesto por un puesto activo de la instalación del equipo (o null para desasignar).
+  Omitir idPuesto conserva su valor. No hereda el puesto del dispositivo.
+  Puesto inexistente, inactivo o de otra instalación: 422 POST_NOT_IN_INSTALLATION, sin cambios.
+  La respuesta y la ficha/listado del equipo incluyen idPuesto en cada canal/zona.
   Para dar de baja enviar { "estado": "inactivo", "motivo": "Canal fuera de servicio." }.
   Sin motivo de baja: 422 CHANNEL_REASON_REQUIRED. Para reactivar enviar { "estado": "activo" }.
   No permite cambiar numero, tipo ni idDispositivo. Cuerpo vacío: 400 EMPTY_UPDATE.
