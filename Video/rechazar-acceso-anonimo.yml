@@ -1,0 +1,26 @@
+info:
+  name: rechazar-acceso-anonimo
+  type: http
+  seq: 2
+http:
+  method: POST
+  url: "{{URL}}/api/v1/video/autorizar"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "action": "read",
+        "path": "cam1",
+        "protocol": "webrtc",
+        "query": ""
+      }
+  auth:
+    type: none
+docs: |-
+  Callback externo de MediaMTX, no es un login ni requiere bearer de Onix.
+  Sin token de video: 401 VIDEO_ACCESS_INVALID. JWT de login tampoco sirve.
+  Para comprobación positiva local, usar query token=<token temporal de video>.
+  No guardar el token real en esta petición. Solo read/webrtc/ruta autorizada admite 204.

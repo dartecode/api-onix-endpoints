@@ -1,0 +1,11 @@
+info:
+  name: Video en vivo
+  type: folder
+  seq: 11
+docs:
+  content: |-
+    Piloto MediaMTX. Configurar el backend según APIOnix/docs/funcionalidad/VIDEO.md.
+    Usar un ID real de CanalZona asociado a una ruta; no el ID del dispositivo.
+    El token TOKEN de Bruno es de login; el acceso de video es distinto y temporal.
+    No guardar respuestas con tokens/URLs, ni exportarlas al repositorio.
+  type: text/markdown
