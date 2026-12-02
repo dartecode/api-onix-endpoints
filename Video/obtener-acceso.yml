@@ -1,0 +1,19 @@
+info:
+  name: obtener-acceso
+  type: http
+  seq: 1
+http:
+  method: POST
+  url: "{{URL}}/api/v1/video/canales/1/acceso"
+  auth:
+    type: bearer
+    token: "{{TOKEN}}"
+docs: |-
+  Reemplazar 1 por el ID real del canal configurado. Requiere camara.ver.
+  200: abrir data.urlReproductor en Chromium/Chrome. Las URLs incluyen token de video.
+  data.urlWhep sirve para un reproductor propio; usar la URL completa sin quitar la query.
+  Vence por defecto en 120 segundos; solicitar acceso nuevo y reconectar antes de vencer.
+  404 VIDEO_CHANNEL_NOT_FOUND si no existe o queda fuera del alcance (auditado).
+  422 VIDEO_CHANNEL_INACTIVE si canal/dispositivo/instalación están inactivos.
+  503 VIDEO_UNAVAILABLE si falta configuración de medios o ruta para ese canal.
+  La emisión se audita sin token ni URL. No hay scripts de captura ni tests.
