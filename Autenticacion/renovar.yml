@@ -26,4 +26,6 @@ runtime:
 docs: |-
   Web: cookie jar onix_refresh y cuerpo {}. Móvil: cambiar cabecera a mobile y
   cuerpo a { "tokenRenovacion": "{{TOKEN_RENOVACION}}" }. 200: tokens en data;
-  el script guarda la nueva renovación móvil. 401: vencida, revocada o ya usada.
+  el script guarda la nueva renovación móvil. 401: vencida, revocada o ya usada
+  (`UNAUTHORIZED`), o cerrada por inactividad (`SESSION_IDLE`, con motivo
+  `inactividad` en la sesión y evento `SESION_CERRADA` en auditoría).

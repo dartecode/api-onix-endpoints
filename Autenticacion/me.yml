@@ -56,5 +56,5 @@ docs: |-
 
   | Código | Significado |
   | --- | --- |
-  | `401` | Token inválido, cuenta deshabilitada o sesión revocada/reemplazada. |
+  | `401` | Token inválido, cuenta deshabilitada o sesión revocada, reemplazada (`SESSION_REPLACED`) o cerrada por inactividad (`SESSION_IDLE`). |
   | `403` | Cambio inicial de contraseña pendiente (sesión restringida). |
