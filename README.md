@@ -108,10 +108,44 @@ Una sola sesión activa por cuenta: un login que emite sesión sustituye la ante
   ejemplos de alta de NVR con 16 canales y panel con 8 zonas.
 - Auditoría: las seis rutas de consulta, detalle, resumen, acciones, clave pública y exportación
   ZIP firmada; filtros opcionales disponibles y desactivados en Params del listado.
+- Video: las tres rutas ONVIF PTZ de capacidades, movimiento y parada para cámara IP directa.
 
 Los permisos se leen de la base en cada petición. Los servicios y políticas del API aplican
 las reglas y el alcance; Prisma realiza el acceso a datos. Los perfiles de cliente tienen
 alcance limitado a su cliente, siempre que su matriz les conceda el permiso de la operación.
+
+## Control PTZ
+
+La carpeta `Video/` incluye `consultar-capacidades-ptz`, `mover-camara-ptz` y
+`detener-camara-ptz`. Requieren **camara.controlar**, distinto de `camara.ver`.
+Desplegar el API actualizado y ejecutar la semilla en el ambiente correcto para
+crear el permiso y asignarlo al Superadministrador; los demás perfiles usan su matriz.
+
+1. Preparar la ficha en Dispositivos: `tipoEquipo=camara_ip`, `conector=onvif`, un
+   canal de video, dirección vigente, `puertos.http` y credencial cifrada. La red y
+   la credencial no se envían en las peticiones PTZ. El API debe alcanzar la cámara.
+2. Sustituir `1` en las tres URLs por el **ID del canal**, obtenido en la ficha del
+   dispositivo, y usar `TOKEN` de una sesión completa autorizada.
+3. Consultar capacidades. Respuesta dentro de `data`: movimiento horizontal/vertical
+   y duraciones mínima/máxima compatibles. Consultar no mueve la cámara.
+4. Con imagen abierta, ejecutar manualmente mover. El ejemplo usa izquierda,
+   velocidad 0.3 y 1000 ms: la Imou Ranger Mini probada anuncia mínimo de un segundo.
+   Para otros equipos usar el rango publicado, respetando el máximo del API.
+5. Ejecutar detener para comprobar la parada. Ambos POST responden 204 sin cuerpo;
+   comprobar el resultado físico, no solo el código HTTP.
+
+No reintentar movimientos automáticamente ante un timeout: podrían haberse ejecutado.
+El timeout se envía a la cámara y el API solicita una parada explícita al finalizar
+el pulso. Las órdenes se coordinan por proceso; una orden simultánea puede devolver
+409 `PTZ_BUSY`. Mantener una sola instancia de control hasta contar con coordinación
+distribuida. El adaptador PTZ no habilita la prueba genérica de conexión del inventario.
+
+Pruebas manuales de rechazo: solo `camara.ver` → 403; canal fuera de alcance → 404
+auditado; padres inactivos/configuración insuficiente → 422; parámetros inválidos →
+400; credencial rechazada o cámara no disponible → 503. Revisar auditoría de solicitud
+y resultado sin secretos. Actualizar la colección no acredita el despliegue ni una
+prueba física. Reglas y recorrido completo en
+[VIDEO.md](../APIOnix/docs/funcionalidad/VIDEO.md#control-onvif-ptz).
 
 ## Clientes y Perseo
 

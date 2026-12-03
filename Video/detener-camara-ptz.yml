@@ -1,0 +1,20 @@
+info:
+  name: detener-camara-ptz
+  type: http
+  seq: 3
+http:
+  method: POST
+  url: "{{URL}}/api/v1/video/canales/1/ptz/detener"
+  auth:
+    type: bearer
+    token: "{{TOKEN}}"
+docs: |-
+  Reemplazar 1 por el mismo ID de CanalZona usado al mover. Sin cuerpo.
+  Requiere camara.controlar, alcance y canal/dispositivo/instalación activos.
+  Cualquier actor autorizado y en alcance puede detener la cámara.
+  Cancela la espera del pulso o un movimiento todavía no enviado; espera la llamada
+  SOAP en curso y envía parada explícita. Mientras tanto bloquea movimientos nuevos.
+  204: sin cuerpo ni sobre JSON; orden aceptada, comprobar parada física en la imagen.
+  409 PTZ_BUSY: ya hay otra petición de detener en curso dentro de este proceso.
+  401/403/404/422/503: mismos requisitos que consultar-capacidades-ptz.
+  Auditoría VIDEO_PTZ_SOLICITADO y VIDEO_PTZ_FINALIZADO con operacion=detener.

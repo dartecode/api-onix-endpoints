@@ -1,0 +1,23 @@
+info:
+  name: Video y control PTZ
+  type: folder
+  seq: 11
+docs:
+  content: |-
+    Control ONVIF PTZ mediante el API de Onix. Las tres rutas requieren camara.controlar,
+    sesión completa, alcance y canal/dispositivo/instalación activos.
+    Ejecutar semilla al desplegar el API: el permiso nuevo se añade al Superadministrador.
+    Las matrices de los demás perfiles se administran explícitamente; camara.ver no basta.
+    Reemplazar 1 en cada URL por el ID de CanalZona, no por el ID del dispositivo.
+    Inventario: cámara IP directa, conector onvif, un canal de video, ipDdns, puertos.http
+    y credencial en bóveda. La red y la credencial se configuran en Dispositivos; no se
+    envían con estas peticiones ni se obtienen de CAM1_RTSP_URL.
+    Orden: consultar capacidades, comprobar duración compatible, mover y detener.
+    El ejemplo de 1000 ms respeta el mínimo anunciado por la Imou Ranger Mini probada.
+    Mover y detener tienen efectos físicos: ejecutarlos manualmente observando la imagen.
+    No reintentar movimientos automáticamente ante pérdida de conexión o timeout.
+    Coordinación por proceso: usar una sola instancia de control; concurrencia devuelve 409.
+    El adaptador PTZ no habilita probar-conexion del inventario ni otras capacidades ONVIF.
+    Esta carpeta no acredita una prueba física ni el despliegue del API actualizado.
+    Contrato: OpenAPI. Reglas: APIOnix/docs/funcionalidad/VIDEO.md, sección Control ONVIF PTZ.
+  type: text/markdown
