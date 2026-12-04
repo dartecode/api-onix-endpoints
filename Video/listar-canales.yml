@@ -1,0 +1,56 @@
+info:
+  name: listar-canales
+  type: http
+  seq: 1
+http:
+  method: GET
+  url: "{{URL}}/api/v1/video/canales?pagina=1&limite=20"
+  params:
+    - name: pagina
+      value: "1"
+      type: query
+    - name: limite
+      value: "20"
+      type: query
+    - name: idCliente
+      value: "1"
+      type: query
+      disabled: true
+    - name: idInstalacion
+      value: "1"
+      type: query
+      disabled: true
+    - name: idDispositivo
+      value: "1"
+      type: query
+      disabled: true
+    - name: busqueda
+      value: Bruno
+      type: query
+      disabled: true
+    - name: estadoVideo
+      value: en_linea
+      type: query
+      disabled: true
+  auth:
+    type: bearer
+    token: "{{TOKEN}}"
+docs: |-
+  Requiere camara.ver, sesión completa y alcance por cliente/instalación.
+  Solo canales de video activos con dispositivo e instalación activos.
+  Filtros opcionales desactivados en Params: idCliente, idInstalacion, idDispositivo,
+  busqueda (nombre parcial sin distinguir mayúsculas) y estadoVideo.
+  pagina desde 1 y limite hasta 100; valores iniciales 1 y 20.
+  Un ID explícito fuera de alcance responde 404 auditado:
+  VIDEO_CLIENT_NOT_FOUND, VIDEO_INSTALLATION_NOT_FOUND o VIDEO_DEVICE_NOT_FOUND.
+  200: data paginada con idCanalZona, nombre, numero, idDispositivo, idInstalacion,
+  nombreInstalacion, idCliente, idPuesto, estadoVideo, motivoEstado y calidades.
+  calidades: ["principal"] si existe vínculo de reproducción; [] si no.
+  Estados: en_linea (ruta lista con pista de video), sin_senal (ruta lista sin
+  pista de video), sin_configurar (sin ruta utilizable) y sin_observar (sin
+  evidencia pasiva: ruta ausente/en reposo o MediaMTX inaccesible). sin_observar
+  no confirma que la cámara esté caída.
+  Cache-Control: no-store. No emite tokens, no abre RTSP y no expone URLs ni
+  credenciales. Usar idCanalZona en solicitar-acceso-canal.
+  400 validación; 401 sesión ausente/no vigente; 403 falta camara.ver; 404 IDs;
+  503 DATABASE_UNAVAILABLE. Reglas: APIOnix/docs/funcionalidad/VIDEO.md#listado-de-canales.

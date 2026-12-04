@@ -31,3 +31,8 @@ docs: |-
   Auditoría: seis rutas, permisos de alcance acumulables y exportación con auditoria.exportar.
   Consultas por fechas (desde obligatorio, máximo 366 días), catálogo con grupos múltiples.
   Exportación V1 hasta 10000 filas: ZIP firmado Ed25519; exceso: 422 AUDIT_EXPORT_TOO_LARGE.
+  Video: listado y solicitud de acceso con camara.ver; tres rutas ONVIF PTZ con camara.controlar.
+  Listado con filtros y estado pasivo; sin_observar no confirma caída. El acceso devuelve token
+  y URLs temporales: no guardarlos. Reemplazar IDs de CanalZona antes de ejecutar.
+  Mover/detener tienen efectos físicos; consultar primero los límites y observar la imagen.
+  No reintentar movimientos automáticamente.

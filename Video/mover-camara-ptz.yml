@@ -1,0 +1,36 @@
+info:
+  name: mover-camara-ptz
+  type: http
+  seq: 4
+http:
+  method: POST
+  url: "{{URL}}/api/v1/video/canales/1/ptz/mover"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "direccion": "izquierda",
+        "velocidad": 0.3,
+        "duracionMs": 1000
+      }
+  auth:
+    type: bearer
+    token: "{{TOKEN}}"
+docs: |-
+  Reemplazar 1 por el ID real de CanalZona. Requiere camara.controlar y alcance.
+  Ejecuta movimiento físico: observar la imagen. Primero consultar capacidades.
+  direccion: izquierda, derecha, arriba o abajo. velocidad: número entre 0.1 y 1.
+  duracionMs: entero entre 100 y 1000 y dentro del rango publicado por capacidades;
+  también debe respetar PTZ_MAX_DURATION_MS. La Imou probada requiere 1000 ms.
+  El API envía timeout al equipo y solicita Stop al terminar o fallar el movimiento.
+  204: sin cuerpo ni sobre JSON; órdenes aceptadas, no verificación de posición física.
+  No reintentar automáticamente si se pierde la respuesta: la cámara puede haberse movido.
+  400 VALIDATION_ERROR o PTZ_INVALID_DURATION: revisar parámetros y límites temporales.
+  409 PTZ_BUSY: otra orden está activa en este proceso; no ejecutar pulsos concurrentes.
+  401/403/404/422/503: mismos requisitos de sesión, permiso, alcance, estado y conexión
+  que consultar-capacidades-ptz. Sin capacidades compatibles: PTZ_NOT_SUPPORTED.
+  Auditoría VIDEO_PTZ_SOLICITADO y VIDEO_PTZ_FINALIZADO con operación y parámetros,
+  sin credenciales ni SOAP. Una solicitud sin resultado no confirma ejecución física.

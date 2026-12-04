@@ -108,10 +108,69 @@ Una sola sesión activa por cuenta: un login que emite sesión sustituye la ante
   ejemplos de alta de NVR con 16 canales y panel con 8 zonas.
 - Auditoría: las seis rutas de consulta, detalle, resumen, acciones, clave pública y exportación
   ZIP firmada; filtros opcionales disponibles y desactivados en Params del listado.
+- Video: listado de canales y solicitud de acceso con `camara.ver`; las tres rutas ONVIF PTZ
+  con `camara.controlar`.
 
 Los permisos se leen de la base en cada petición. Los servicios y políticas del API aplican
 las reglas y el alcance; Prisma realiza el acceso a datos. Los perfiles de cliente tienen
 alcance limitado a su cliente, siempre que su matriz les conceda el permiso de la operación.
+
+## Listado y acceso a video
+
+Abrir la carpeta **Video, acceso y control PTZ**. `listar-canales` y `solicitar-acceso-canal`
+requieren **camara.ver**, sesión completa y alcance. Es distinto de **camara.controlar**, que
+solo aplica a PTZ.
+
+1. Ejecutar `listar-canales` con ONIX LOCAL y TOKEN. Devuelve `data` paginada y `meta`.
+   Los filtros opcionales están desactivados en Params: `idCliente`, `idInstalacion`,
+   `idDispositivo`, `busqueda` y `estadoVideo`; habilitar solo los necesarios.
+2. Interpretar `estadoVideo`: `en_linea`, `sin_senal`, `sin_configurar` o `sin_observar`.
+   `sin_observar` no afirma que la cámara esté caída: usa una instantánea pasiva y puede
+   indicar ruta ausente o MediaMTX inaccesible. `calidades` devuelve `["principal"]` o `[]`.
+3. Copiar `data[n].idCanalZona` a `solicitar-acceso-canal`; no usar el ID del dispositivo.
+4. El POST responde `200` con `urlReproductor`, `urlWhep`, `token` y `venceEn`. Abrir la URL
+   en el reproductor o integrar WHEP. Renovar solicitando otro acceso antes de vencer.
+5. El token y las URLs son temporales y sensibles: `Cache-Control: no-store`. No guardarlos
+   en logs ni en la colección. El acceso no transporta video ni prueba visualización.
+
+`POST /video/autorizar` es el callback de MediaMTX; no se agrega como petición manual.
+Un ID fuera de alcance responde `404` auditado; canal/padres inactivos responden `422`;
+sin ruta configurada, `503` `VIDEO_UNAVAILABLE`. Reglas en
+[VIDEO.md](../APIOnix/docs/funcionalidad/VIDEO.md#listado-de-canales).
+
+## Control PTZ
+
+Las peticiones PTZ de la carpeta `Video/` son `consultar-capacidades-ptz`,
+`mover-camara-ptz` y `detener-camara-ptz`. Requieren **camara.controlar**, distinto de
+`camara.ver`.
+Desplegar el API actualizado y ejecutar la semilla en el ambiente correcto para
+crear el permiso y asignarlo al Superadministrador; los demás perfiles usan su matriz.
+
+1. Preparar la ficha en Dispositivos: `tipoEquipo=camara_ip`, `conector=onvif`, un
+   canal de video, dirección vigente, `puertos.http` y credencial cifrada. La red y
+   la credencial no se envían en las peticiones PTZ. El API debe alcanzar la cámara.
+2. Sustituir `1` en las tres URLs por el **ID del canal**, obtenido en la ficha del
+   dispositivo, y usar `TOKEN` de una sesión completa autorizada.
+3. Consultar capacidades. Respuesta dentro de `data`: movimiento horizontal/vertical
+   y duraciones mínima/máxima compatibles. Consultar no mueve la cámara.
+4. Con imagen abierta, ejecutar manualmente mover. El ejemplo usa izquierda,
+   velocidad 0.3 y 1000 ms: la Imou Ranger Mini probada anuncia mínimo de un segundo.
+   Para otros equipos usar el rango publicado, respetando el máximo del API.
+5. Ejecutar detener para comprobar la parada. Ambos POST responden 204 sin cuerpo;
+   comprobar el resultado físico, no solo el código HTTP.
+
+No reintentar movimientos automáticamente ante un timeout: podrían haberse ejecutado.
+El timeout se envía a la cámara y el API solicita una parada explícita al finalizar
+el pulso. Las órdenes se coordinan por proceso; una orden simultánea puede devolver
+409 `PTZ_BUSY`. Mantener una sola instancia de control hasta contar con coordinación
+distribuida. El adaptador PTZ no habilita la prueba genérica de conexión del inventario.
+
+Pruebas manuales de rechazo: solo `camara.ver` → 403; canal fuera de alcance → 404
+auditado; padres inactivos/configuración insuficiente → 422; parámetros inválidos →
+400; credencial rechazada o cámara no disponible → 503. Revisar auditoría de solicitud
+y resultado sin secretos. Actualizar la colección no acredita el despliegue ni una
+prueba física. Reglas y recorrido completo en
+[VIDEO.md](../APIOnix/docs/funcionalidad/VIDEO.md#control-onvif-ptz).
 
 ## Clientes y Perseo
 
