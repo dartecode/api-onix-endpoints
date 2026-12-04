@@ -1,7 +1,7 @@
 info:
   name: detener-camara-ptz
   type: http
-  seq: 3
+  seq: 5
 http:
   method: POST
   url: "{{URL}}/api/v1/video/canales/1/ptz/detener"

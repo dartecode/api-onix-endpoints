@@ -1,7 +1,7 @@
 info:
   name: mover-camara-ptz
   type: http
-  seq: 2
+  seq: 4
 http:
   method: POST
   url: "{{URL}}/api/v1/video/canales/1/ptz/mover"

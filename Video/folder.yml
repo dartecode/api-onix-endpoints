@@ -1,23 +1,31 @@
 info:
-  name: Video y control PTZ
+  name: Video, acceso y control PTZ
   type: folder
   seq: 11
 docs:
   content: |-
-    Control ONVIF PTZ mediante el API de Onix. Las tres rutas requieren camara.controlar,
-    sesión completa, alcance y canal/dispositivo/instalación activos.
-    Ejecutar semilla al desplegar el API: el permiso nuevo se añade al Superadministrador.
-    Las matrices de los demás perfiles se administran explícitamente; camara.ver no basta.
-    Reemplazar 1 en cada URL por el ID de CanalZona, no por el ID del dispositivo.
-    Inventario: cámara IP directa, conector onvif, un canal de video, ipDdns, puertos.http
-    y credencial en bóveda. La red y la credencial se configuran en Dispositivos; no se
-    envían con estas peticiones ni se obtienen de CAM1_RTSP_URL.
-    Orden: consultar capacidades, comprobar duración compatible, mover y detener.
+    Listado y acceso al video mediante el API de Onix. `listar-canales` y
+    `solicitar-acceso-canal` requieren camara.ver, sesión completa y alcance por
+    cliente/instalación. El listado devuelve una instantánea pasiva de MediaMTX y no
+    emite tokens ni expone URLs o credenciales; `sin_observar` no confirma caída.
+    El acceso devuelve un token y URLs temporales, no transporta video y no prueba que
+    se hayan visto imágenes. No guardar ni registrar esos valores.
+    Orden de video: listar canales, copiar el idCanalZona y solicitar acceso.
+    Usar el mismo idCanalZona en la URL de acceso, no el idDispositivo.
+    Control ONVIF PTZ: las tres rutas requieren camara.controlar, distinto de camara.ver,
+    y canal/dispositivo/instalación activos. Ejecutar semilla al desplegar el API para
+    añadir el permiso al Superadministrador; los demás perfiles usan su matriz.
+    Reemplazar 1 en las URLs PTZ y de acceso por el ID de CanalZona.
+    Inventario PTZ: cámara IP directa, conector onvif, un canal de video, ipDdns,
+    puertos.http y credencial en bóveda. La red y la credencial se configuran en
+    Dispositivos; no se envían con estas peticiones ni se obtienen de CAM1_RTSP_URL.
+    Orden PTZ: consultar capacidades, comprobar duración compatible, mover y detener.
     El ejemplo de 1000 ms respeta el mínimo anunciado por la Imou Ranger Mini probada.
     Mover y detener tienen efectos físicos: ejecutarlos manualmente observando la imagen.
     No reintentar movimientos automáticamente ante pérdida de conexión o timeout.
     Coordinación por proceso: usar una sola instancia de control; concurrencia devuelve 409.
     El adaptador PTZ no habilita probar-conexion del inventario ni otras capacidades ONVIF.
+    POST /video/autorizar es callback de MediaMTX y no se incluye como petición manual.
     Esta carpeta no acredita una prueba física ni el despliegue del API actualizado.
-    Contrato: OpenAPI. Reglas: APIOnix/docs/funcionalidad/VIDEO.md, sección Control ONVIF PTZ.
+    Contrato: OpenAPI. Reglas: APIOnix/docs/funcionalidad/VIDEO.md.
   type: text/markdown

@@ -1,0 +1,25 @@
+info:
+  name: solicitar-acceso-canal
+  type: http
+  seq: 2
+http:
+  method: POST
+  url: "{{URL}}/api/v1/video/canales/1/acceso"
+  auth:
+    type: bearer
+    token: "{{TOKEN}}"
+docs: |-
+  Reemplazar 1 por idCanalZona obtenido de listar-canales, no por idDispositivo.
+  Sin cuerpo. Requiere camara.ver, sesión completa y alcance por instalación.
+  Valida canal de video, dispositivo e instalación activos.
+  Si la ruta es gestionada, puede aprovisionarla en MediaMTX antes de responder.
+  200: data con idCanalZona, urlReproductor, urlWhep, token y venceEn.
+  El token es exclusivo de video, dura MEDIA_TOKEN_TTL_SECONDS (120 s por defecto)
+  y se limita a la sesión, ruta y canal; no contiene credenciales RTSP.
+  Abrir urlReproductor o usar urlWhep en el reproductor. Renovar pidiendo otro acceso.
+  Cache-Control: no-store. No guardar ni registrar URLs ni token; no transporta video.
+  Emite acceso, pero no prueba que se hayan visto imágenes.
+  400 validación del ID; 401 sesión ausente/no vigente; 403 falta camara.ver;
+  404 VIDEO_CHANNEL_NOT_FOUND (incluye canal de alarma o fuera de alcance);
+  422 VIDEO_CHANNEL_INACTIVE; 503 VIDEO_UNAVAILABLE o DATABASE_UNAVAILABLE.
+  POST /video/autorizar es callback de MediaMTX; no se prueba manualmente aquí.

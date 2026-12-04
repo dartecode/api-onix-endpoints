@@ -108,16 +108,41 @@ Una sola sesión activa por cuenta: un login que emite sesión sustituye la ante
   ejemplos de alta de NVR con 16 canales y panel con 8 zonas.
 - Auditoría: las seis rutas de consulta, detalle, resumen, acciones, clave pública y exportación
   ZIP firmada; filtros opcionales disponibles y desactivados en Params del listado.
-- Video: las tres rutas ONVIF PTZ de capacidades, movimiento y parada para cámara IP directa.
+- Video: listado de canales y solicitud de acceso con `camara.ver`; las tres rutas ONVIF PTZ
+  con `camara.controlar`.
 
 Los permisos se leen de la base en cada petición. Los servicios y políticas del API aplican
 las reglas y el alcance; Prisma realiza el acceso a datos. Los perfiles de cliente tienen
 alcance limitado a su cliente, siempre que su matriz les conceda el permiso de la operación.
 
+## Listado y acceso a video
+
+Abrir la carpeta **Video, acceso y control PTZ**. `listar-canales` y `solicitar-acceso-canal`
+requieren **camara.ver**, sesión completa y alcance. Es distinto de **camara.controlar**, que
+solo aplica a PTZ.
+
+1. Ejecutar `listar-canales` con ONIX LOCAL y TOKEN. Devuelve `data` paginada y `meta`.
+   Los filtros opcionales están desactivados en Params: `idCliente`, `idInstalacion`,
+   `idDispositivo`, `busqueda` y `estadoVideo`; habilitar solo los necesarios.
+2. Interpretar `estadoVideo`: `en_linea`, `sin_senal`, `sin_configurar` o `sin_observar`.
+   `sin_observar` no afirma que la cámara esté caída: usa una instantánea pasiva y puede
+   indicar ruta ausente o MediaMTX inaccesible. `calidades` devuelve `["principal"]` o `[]`.
+3. Copiar `data[n].idCanalZona` a `solicitar-acceso-canal`; no usar el ID del dispositivo.
+4. El POST responde `200` con `urlReproductor`, `urlWhep`, `token` y `venceEn`. Abrir la URL
+   en el reproductor o integrar WHEP. Renovar solicitando otro acceso antes de vencer.
+5. El token y las URLs son temporales y sensibles: `Cache-Control: no-store`. No guardarlos
+   en logs ni en la colección. El acceso no transporta video ni prueba visualización.
+
+`POST /video/autorizar` es el callback de MediaMTX; no se agrega como petición manual.
+Un ID fuera de alcance responde `404` auditado; canal/padres inactivos responden `422`;
+sin ruta configurada, `503` `VIDEO_UNAVAILABLE`. Reglas en
+[VIDEO.md](../APIOnix/docs/funcionalidad/VIDEO.md#listado-de-canales).
+
 ## Control PTZ
 
-La carpeta `Video/` incluye `consultar-capacidades-ptz`, `mover-camara-ptz` y
-`detener-camara-ptz`. Requieren **camara.controlar**, distinto de `camara.ver`.
+Las peticiones PTZ de la carpeta `Video/` son `consultar-capacidades-ptz`,
+`mover-camara-ptz` y `detener-camara-ptz`. Requieren **camara.controlar**, distinto de
+`camara.ver`.
 Desplegar el API actualizado y ejecutar la semilla en el ambiente correcto para
 crear el permiso y asignarlo al Superadministrador; los demás perfiles usan su matriz.
 
