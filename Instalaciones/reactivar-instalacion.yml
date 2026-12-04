@@ -1,0 +1,33 @@
+info:
+  name: reactivar-instalacion
+  type: http
+  seq: 12
+http:
+  method: PATCH
+  url: "{{URL}}/api/v1/instalaciones/1/estado"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "estado": "activo",
+        "motivo": "Reapertura después de terminar la remodelación."
+      }
+  auth:
+    type: bearer
+    token: "{{TOKEN}}"
+docs: |-
+  Reemplazar 1 por la instalación usada en cambiar-estado-instalacion. Requiere instalacion.editar.
+  200: ficha con conteos y puestos finales. Reactiva solo los puestos, equipos y canales bajados
+  por la operación de cierre pendiente, conservando bajas anteriores y manuales posteriores.
+  Una instalación histórica sin marca de cadena no levanta hijos automáticamente.
+  Se conservan asignaciones de usuario y puestos de equipo/canal. El Responsable recupera
+  su alcance en la siguiente petición si tenía asignada esta instalación.
+  409 DUPLICATE_SERIAL: serie de un equipo de la cadena ocupada por otro activo.
+  409 INSTALLATION_REACTIVATION_CONFLICT: canal marcado con equipo que no puede restaurarse.
+  Ambos revierten toda la operación: instalación e hijos quedan como antes. Repetir activo no
+  genera otra transición ni eventos duplicados. Revisar historial-instalacion e historial-dispositivo.
+  Preparar la migración 20261201210813_baja_cadena_instalacion y reconstruir el API.
+  No requiere semilla adicional. Cambiar de rama no revierte la base.

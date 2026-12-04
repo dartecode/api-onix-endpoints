@@ -28,3 +28,7 @@ docs: |-
   Reactivar NO reactiva automáticamente los canales: hacerlo explícitamente en editar-canal-zona.
   Serie ocupada al reactivar: 409 DUPLICATE_SERIAL; instalación inactiva: 409 INSTALLATION_INACTIVE.
   400 VALIDATION_ERROR por estado/motivo; 404 DEVICE_NOT_FOUND por inexistencia/fuera de alcance.
+  Confirmar una baja manual de equipo después del cierre de su instalación excluye al equipo
+  y sus canales de la reactivación automática por instalación. Se auditan los canales afectados.
+  La restauración por instalación sí recupera los canales que bajaron por su cadena, salvo
+  bajas anteriores o manuales posteriores; no se decide por el texto del motivo.

@@ -24,3 +24,9 @@ docs: |-
   200: instalación actualizada; 400 VALIDATION_ERROR: estado/motivo inválido;
   404 INSTALLATION_NOT_FOUND: inexistente o fuera de alcance.
   La auditoría INSTALACION_ESTADO sí conserva este motivo. No borra la instalación.
+  Desactivar baja también puestos, equipos y canales activos de la instalación, en una
+  transacción con evento por recurso y motivo "baja por desactivación de la instalación".
+  Las bajas previas no se marcan ni se restauran. Repetir el mismo estado es idempotente.
+  Para reabrir usar reactivar-instalacion o cambiar estado a activo: solo vuelven sus bajas,
+  excluyendo las confirmadas manualmente después. Consultar historiales de instalación y equipo.
+  409 DUPLICATE_SERIAL o INSTALLATION_REACTIVATION_CONFLICT al restaurar: nada se guarda parcialmente.

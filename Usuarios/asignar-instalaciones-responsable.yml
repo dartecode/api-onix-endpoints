@@ -1,0 +1,28 @@
+info:
+  name: asignar-instalaciones-responsable
+  type: http
+  seq: 11
+http:
+  method: PATCH
+  url: "{{URL}}/api/v1/usuarios/00000000-0000-4000-8000-000000000000"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: '{ "idsInstalaciones": [1] }'
+  auth:
+    type: bearer
+    token: "{{TOKEN}}"
+docs: |-
+  Reemplazar UUID e IDs por un Responsable y sus instalaciones activas del mismo cliente.
+  usuario.editar + usuario.asignarPerfil; no admite autoasignación.
+  El arreglo reemplaza el conjunto completo. Omitirlo conserva asignaciones; [] → 422 para Responsable.
+  Un conjunto distinto revoca la sesión objetivo (token previo → 401). Mismo conjunto en otro
+  orden o con duplicados no revoca. Cuenta/asignaciones/sesión/auditoría son atómicas.
+  200: instalaciones [{ id, nombre }]; 400: null o IDs no válidos; 422: INSTALACIONES_REQUERIDAS,
+  INSTALACION_INVALIDA o INSTALLATIONS_NOT_ALLOWED; 403 auditado si actor cliente asigna fuera de alcance.
+  Para cambiar a Responsable enviar también perfil e idsInstalaciones. Al cambiar a otro perfil
+  omitir idsInstalaciones: se retiran las asignaciones anteriores.
+  Reabrir sesión como Responsable y comparar /autenticacion/me y /portal/resumen.
+  Otra instalación del mismo cliente en portal o dispositivos → 404 auditado.

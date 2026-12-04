@@ -95,7 +95,7 @@ Una sola sesión activa por cuenta: un login que emite sesión sustituye la ante
 - Autenticacion/MFA: login, me, edición propia, renovación, cierre, cambios de contraseña,
   configuración correo/TOTP, verificación, confirmación, estado y desactivación MFA.
 - Usuarios: alta, listado general o filtrado por cliente, consulta, edición,
-  estado, desbloqueo, restablecimiento y consulta/reinicio MFA.
+  estado, desbloqueo, restablecimiento, consulta/reinicio MFA y asignaciones del Responsable.
 - Clientes: listado y filtros, opciones para selectores internos, ficha, resumen, historial,
   sincronización manual desde Perseo, comprobación de codificación de MAURER y gestión de correos locales.
 - Catálogos: provincias, cantones y parroquias de Perseo; carga inicial automática y actualización
@@ -173,6 +173,26 @@ prueba física. Reglas y recorrido completo en
 [VIDEO.md](../APIOnix/docs/funcionalidad/VIDEO.md#control-onvif-ptz).
 
 ## Clientes y Perseo
+
+### Alcance del Responsable por instalación
+
+Aplicar primero la migración `20261201161257_alcance_instalacion` y `pnpm db:seed`, y
+reconstruir el API. Cambiar de rama no revierte la base. Los Responsables existentes sin
+asignaciones quedan con alcance vacío hasta que el panel les asigne instalaciones.
+
+Con una sesión administradora usar `Usuarios/crear-responsable-instalacion` o
+`Usuarios/asignar-instalaciones-responsable`, reemplazando los IDs del ejemplo. Para el
+Responsable, `idsInstalaciones` exige al menos una activa del mismo cliente. Omitir el campo
+en PATCH conserva asignaciones; enviarlo reemplaza el conjunto. Un cambio efectivo revoca
+su sesión; la respuesta de usuario incluye `instalaciones: [{ id, nombre }]`.
+
+Reabrir sesión como Responsable: `/autenticacion/me`, `/portal/resumen` y `/dispositivos`
+solo deben mostrar instalaciones asignadas activas. Un ID no asignado del mismo cliente en
+portal, dispositivo o historial → 404 auditado. Instalaciones/mapa requieren además sus
+permisos: el alcance no los concede. Desactivar una instalación asignada la retira del
+alcance desde la siguiente petición. Cliente administrador conserva todas las de su empresa.
+
+### Catálogo comercial
 
 Perseo administra los datos comerciales y el estado `activo`/`inactivo`. Se retiraron de la
 colección `crear-cliente` y `editar-cliente`: el API ya no ofrece esas rutas.
@@ -346,7 +366,7 @@ transacción. No hace falta enviar el PUT para retirarlo; si se vuelve a concede
 
 1. Crear un puesto, editar su nombre y cambiar su estado; usar el ID del puesto en `/puestos/:id`.
 2. Consultar `historial-instalacion` usando el ID de la instalación padre. Las entradas nuevas
-   `PUESTO_CREADO`, `PUESTO_ACTUALIZADO` y `PUESTO_ESTADO` deben tener `motivo: null` y
+   manuales `PUESTO_CREADO`, `PUESTO_ACTUALIZADO` y `PUESTO_ESTADO` deben tener `motivo: null` y
    `nuevo.puesto_nombre`; las actualizaciones conservan el nombre anterior en `anterior`.
 3. Cambiar el estado de la instalación con motivo: su entrada `INSTALACION_ESTADO` sí lo conserva.
    El estado de un puesto solo recibe `estado`, no `motivo`. Los históricos no se reescriben.
@@ -354,6 +374,29 @@ transacción. No hace falta enviar el PUT para retirarlo; si se vuelve a concede
    `instalacion.verificarUbicacion`: `verificada`. Registrar requiere `instalacion.ubicar`.
 5. Sin coordenadas, verificar devuelve `422 LOCATION_MISSING`. Con coordenadas y permiso,
    `verificar-ubicacion` devuelve `200` y registra actor/fecha de verificación.
+
+### Baja/reactivación en cadena
+
+Aplicar `20261201210813_baja_cadena_instalacion` y reconstruir el API. No requiere semilla
+adicional. Las marcas anteriores son null: no se interpretan motivos históricos. Cambiar de
+rama no revierte la base.
+
+1. Preparar una instalación con puestos, equipos y canales activos y otros ya inactivos.
+2. Ejecutar `cambiar-estado-instalacion` como Administrador: deben quedar todos inactivos y
+   los conteos activos en cero. Cada recurso afectado tiene evento con antes/después; los hijos
+   anotan "baja por desactivación de la instalación" y la instalación conserva el motivo enviado.
+3. Repetir la baja: no debe duplicar eventos ni cambiar el lote. Crear o activar puestos durante
+   el cierre responde 409 INSTALLATION_INACTIVE.
+4. Confirmar manualmente la baja de un puesto, equipo o canal para excluirlo de restauración.
+   Para canal con padres inactivos enviar solo estado=inactivo y motivo, sin otros campos;
+   una baja manual de equipo excluye también sus canales.
+5. Ejecutar `reactivar-instalacion`: solo vuelven las bajas de la cadena, conservando las previas
+   y las manuales posteriores. Se conservan los puestos asignados y los usuarios responsables.
+6. Si se ocupó la serie de un equipo durante la baja: 409 DUPLICATE_SERIAL, sin restaurar nada
+   parcialmente. Un canal marcado con equipo no restaurable: 409 INSTALLATION_REACTIVATION_CONFLICT.
+7. Verificar historial-instalacion e historial-dispositivo; con Responsable, comprobar que portal
+   y /autenticacion/me pierden/recuperan la instalación. Una instalación antigua sin marca de
+   cadena se reactiva sin levantar sus hijos automáticamente.
 
 Reglas y contrato: [INSTALACIONES.md](../APIOnix/docs/funcionalidad/INSTALACIONES.md) y OpenAPI.
 Esta guía describe la aceptación manual; no acredita su ejecución contra un ambiente concreto.
@@ -379,6 +422,22 @@ Los ejemplos no capturan IDs automáticamente y no dependen de variables nuevas 
    Bruno no recibe la clave de cifrado ni configuración AWS. Sin clave local, el inventario
    funciona y guardar credenciales responde `503 DEVICE_VAULT_UNAVAILABLE`.
 
+### Puesto por canal/zona
+
+Aplicar la migración `20261201200847_puesto_por_canal` y reconstruir el API; este ajuste no
+requiere semilla adicional. Los canales anteriores quedan con `idPuesto: null`. La base no
+se revierte al cambiar de rama.
+
+Crear dos puestos activos en una instalación. Reemplazar los `idPuesto` de los canales 1 y 2
+de `crear-nvr-16-canales` por esos IDs, o enviar null si no se van a asignar. El puesto de cada
+canal es independiente del puesto del equipo: omitirlo no hereda ninguna asignación.
+
+En `editar-canal-zona`, un ID asigna/cambia el puesto, omitirlo conserva y null desasigna.
+Inexistente, inactivo o de otra instalación → 422 `POST_NOT_IN_INSTALLATION`, sin cambios;
+en alta tampoco debe quedar un equipo parcial. Revisar `id_puesto` antes/después en historial.
+El alcance por instalación del Responsable se mantiene: un canal no asignado → 404 auditado,
+incluso teniendo permiso de edición. Las respuestas de canal, ficha y listado incluyen idPuesto.
+
 ### Recorrido sugerido
 
 | Orden | Petición | Resultado esperado |
@@ -391,7 +450,7 @@ Los ejemplos no capturan IDs automáticamente y no dependen de variables nuevas 
 | 6 | `editar-dispositivo` | 200, campos actualizados |
 | 7 | `reemplazar-credencial-dispositivo` | Completar campos vacíos localmente; 204 sin cuerpo |
 | 8 | `probar-conexion` | Cuerpo completo de ejemplo → 501 `CONNECTOR_NOT_AVAILABLE` |
-| 9 | `editar-canal-zona` | 200, nombre/privacidad del canal actualizado |
+| 9 | `editar-canal-zona` | 200, puesto/nombre/privacidad del canal actualizados |
 | 10 | `historial-dispositivo` | Cambios de equipo/canal y evento de credencial sin secretos |
 | 11 | `cambiar-estado-dispositivo` | 200, baja de equipo y canales activos con motivo |
 
@@ -440,7 +499,8 @@ Un cuerpo válido devuelve 501. Un puerto 65536 o IP/dominio inválido devuelve 
   filtrar recursos `dispositivos` y `canales_zonas` con sus IDs y permiso de consulta adecuado.
 
 Las comprobaciones son manuales; no ejecutar altas repetidamente esperando que sean idempotentes.
-La baja no elimina inventario y reactivar no reactiva automáticamente los canales.
+La baja no elimina inventario. Reactivar manualmente un equipo no reactiva automáticamente
+sus canales; la cadena de instalación restaura únicamente los que bajaron por su operación.
 Reglas: [DISPOSITIVOS.md](../APIOnix/docs/funcionalidad/DISPOSITIVOS.md).
 Evidencia del backend: [verificación local del 30/11/2026](../APIOnix/docs/integracion/VERIFICACION-DISPOSITIVOS-20261130.md).
 Estos enlaces no acreditan ejecución desde Bruno ni aceptación en otro ambiente.
